@@ -197,7 +197,7 @@ class VeTay(Style):
     # ---------- bàn tay cầm bút ----------
     def _hand(self, img, tip, ctx, lt):
         L = ctx.layout
-        sc = (L.w if L.portrait else L.h) / 1080 * 1.0
+        sc = 1.0 if L.portrait else 0.72
         x, y = tip
         y += math.sin(lt * 18) * 1.5  # rung nhẹ khi vẽ
         if ASSET_HAND.exists():

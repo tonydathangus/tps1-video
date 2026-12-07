@@ -1,0 +1,32 @@
+{
+  "title": "Thế giới bỏ phí bao nhiêu thức ăn?",
+  "style": "bantin",
+  "ratio": "9:16",
+  "voice": "Mai Anh",
+  "sources": [
+    {"id": "unep", "name": "UNEP – Food Waste Index Report 2024", "url": "https://www.unep.org/resources/publication/food-waste-index-report-2024"}
+  ],
+  "scenes": [
+    {"text": "Mỗi năm, thế giới bỏ phí bao nhiêu thức ăn? Con số có thể làm anh chị bất ngờ.",
+     "visual": {"title_card": true, "kicker": "SỐ LIỆU", "title": "Thế giới bỏ phí bao nhiêu thức ăn?"}},
+    {"text": "Năm 2022, khoảng **1,05 tỉ tấn** thực phẩm bị lãng phí.",
+     "source": "unep",
+     "visual": {"title": "Thực phẩm bị lãng phí năm 2022", "type": "so_lon", "value": 1.05, "suffix": " tỉ tấn",
+                "label": "trên toàn thế giới"}},
+    {"text": "Tức là gần **một phần năm** lượng thực phẩm đến tay người tiêu dùng.",
+     "source": "unep",
+     "visual": {"title": "Tỉ lệ bị bỏ phí", "type": "vanh_khuyen", "value": 19, "total": 100, "label": "Bị lãng phí"}},
+    {"text": "Và phần lớn rơi vào chính căn bếp gia đình, chứ không phải nhà hàng hay siêu thị.",
+     "source": "unep",
+     "visual": {"title": "Lãng phí ở đâu? (triệu tấn)", "type": "thanh", "highlight": 0,
+                "data": [{"label": "Hộ gia đình", "value": 631}, {"label": "Dịch vụ ăn uống", "value": 290},
+                         {"label": "Bán lẻ", "value": 131}]}},
+    {"text": "Tính ra, mỗi người bỏ phí khoảng **79 ký** thức ăn ở nhà mỗi năm.",
+     "source": "unep",
+     "visual": {"title": "Mỗi người, mỗi năm", "type": "so_lon", "value": 79, "suffix": " kg", "label": "thức ăn bị bỏ ở nhà"}},
+    {"text": "Ba việc nhỏ để bớt lãng phí: đi chợ có danh sách, cất đúng chỗ, và nấu vừa đủ ăn.",
+     "visual": {"title": "Bớt lãng phí từ bếp nhà mình", "type": "danh_sach",
+                "items": ["Đi chợ có danh sách", "Cất đúng ngăn, đúng nhiệt độ", "Nấu vừa đủ, tận dụng đồ thừa"]}}
+  ],
+  "outro": {"cta": "Theo dõi Thực Phẩm Số Một để biết thêm nhé!"}
+}
