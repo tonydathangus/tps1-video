@@ -70,30 +70,41 @@ def draw_caption(img: Image.Image, ctx: Ctx, t: float) -> None:
     st = ctx.style
     size = 64 if L.portrait else 52
     f = brand.font("extrabold", size)
-    # tách từ, đánh dấu từ nhấn
-    words: list[tuple[str, bool]] = []
+    # tách từ; mỗi từ gồm các mảnh (chữ, có nhấn?) để dấu câu dính liền chữ nhấn
+    words: list[list[tuple[str, bool]]] = []
     emph = False
     for tok in cue.text.split():
-        parts = tok.split("**")
-        for k, part in enumerate(parts):
+        segs = []
+        for k, part in enumerate(tok.split("**")):
             if k > 0:
                 emph = not emph
             if part:
-                words.append((part, emph))
-    # ngắt dòng
+                segs.append((part, emph))
+        if segs:
+            words.append(segs)
+
+    def wlen(segs, fnt):
+        return sum(d.textlength(p, font=fnt) for p, _ in segs)
+
     max_w = x1 - x0 - 40
-    lines: list[list[tuple[str, bool]]] = [[]]
-    space = d.textlength(" ", font=f)
-    cur = 0.0
-    for wd, e in words:
-        wl = d.textlength(wd, font=f)
-        if lines[-1] and cur + space + wl > max_w:
-            lines.append([])
-            cur = 0
-        cur += (space if lines[-1] else 0) + wl
-        lines[-1].append((wd, e))
-    if len(lines) > 3:
-        f = brand.font("extrabold", int(size * 0.8))
+
+    def layout(fnt):
+        lines: list[list] = [[]]
+        sp = d.textlength(" ", font=fnt)
+        cur = 0.0
+        for segs in words:
+            wl = wlen(segs, fnt)
+            if lines[-1] and cur + sp + wl > max_w:
+                lines.append([])
+                cur = 0
+            cur += (sp if lines[-1] else 0) + wl
+            lines[-1].append(segs)
+        return lines, sp
+
+    lines, space = layout(f)
+    if len(lines) > 2:
+        f = brand.font("extrabold", int(size * 0.82))
+        lines, space = layout(f)
     lh = int(f.size * 1.22)
     block_h = lh * len(lines)
     cy = (y0 + y1) / 2 - block_h / 2
@@ -101,13 +112,15 @@ def draw_caption(img: Image.Image, ctx: Ctx, t: float) -> None:
     dy = (1 - a) * 18
     fg, hl, stroke = st.caption_colors()
     for i, line in enumerate(lines):
-        lw = sum(d.textlength(wd, font=f) for wd, _ in line) + space * (len(line) - 1)
+        lw = sum(wlen(segs, f) for segs in line) + space * (len(line) - 1)
         x = (x0 + x1) / 2 - lw / 2
         y = cy + i * lh + dy
-        for wd, e in line:
-            d.text((x, y), wd, font=f, fill=hl if e else fg, stroke_width=6 if stroke else 0,
-                   stroke_fill=stroke)
-            x += d.textlength(wd, font=f) + space
+        for segs in line:
+            for part, e in segs:
+                d.text((x, y), part, font=f, fill=hl if e else fg, stroke_width=6 if stroke else 0,
+                       stroke_fill=stroke)
+                x += d.textlength(part, font=f)
+            x += space
 
 
 def draw_chrome(img: Image.Image, ctx: Ctx, t: float) -> None:

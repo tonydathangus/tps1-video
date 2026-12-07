@@ -1,0 +1,31 @@
+{
+  "title": "Vì sao ngồi ô tô hay bị say xe?",
+  "style": "neon",
+  "ratio": "9:16",
+  "voice": "Thiện Minh",
+  "sources": [
+    {"id": "nhs", "name": "NHS – Motion sickness", "url": "https://www.nhs.uk/conditions/motion-sickness/"}
+  ],
+  "scenes": [
+    {"text": "Ngồi ô tô một lúc là chóng mặt, buồn nôn. Vì sao vậy?",
+     "visual": {"title_card": true, "kicker": "HOÁ RA", "title": "Vì sao ngồi ô tô hay bị say xe?"}},
+    {"text": "Sâu trong tai có ba ống nhỏ chứa dịch, giúp não biết cơ thể đang chuyển động.",
+     "visual": {"title": "Tai trong", "model": "tai_trong", "color": "cyan", "callouts": ["Ống bán khuyên", "Dịch lỏng"]}},
+    {"text": "Xe chạy, rẽ, phanh, **tai trong** báo về não: mình đang di chuyển.",
+     "visual": {"title": "Tai nói: đang chạy", "models": [{"model": "xe_o_to", "color": "cam", "label": "Xe chạy"},
+                                                         {"model": "tai_trong", "color": "cyan", "label": "Tai trong"}]}},
+    {"text": "Nhưng mắt lại đang nhìn điện thoại, thấy mọi thứ **đứng yên**.",
+     "visual": {"title": "Mắt nói: đứng yên", "model": "hop", "color": "hong", "spin": 0.2, "label": "Màn hình"}},
+    {"text": "Hai tín hiệu ngược nhau làm não rối, và cơ thể phản ứng bằng cảm giác buồn nôn.",
+     "source": "nhs",
+     "visual": {"title": "Não bị rối", "model": "nguyen_tu", "color": "tim", "callouts": ["Tai: chạy", "Mắt: đứng"]}},
+    {"text": "Mẹo nhỏ: ngồi ghế trên, nhìn xa ra đường, hạn chế đọc hay xem điện thoại.",
+     "source": "nhs",
+     "visual": {"title": "Mẹo chống say", "model": "mui_ten", "color": "xanh", "big": "Nhìn xa", "big_sub": "để mắt và tai khớp nhau"}},
+    {"text": "Và đừng ăn quá no hay đồ nhiều dầu mỡ ngay trước chuyến đi.",
+     "source": "nhs",
+     "visual": {"title": "Ăn nhẹ trước khi đi", "models": [{"model": "bat", "color": "vang", "label": "Ăn vừa đủ"},
+                                                          {"model": "giot_nuoc", "color": "cyan", "label": "Uống nước"}]}}
+  ],
+  "outro": {"cta": "Theo dõi Thực Phẩm Số Một để hiểu thêm về cơ thể mình nhé!"}
+}
