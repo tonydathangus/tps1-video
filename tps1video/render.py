@@ -4,7 +4,6 @@ from __future__ import annotations
 import os
 import subprocess
 import tempfile
-import threading
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -228,8 +227,28 @@ def render_frame(ctx: Ctx, t: float) -> Image.Image:
     return img
 
 
+_WCTX: Ctx | None = None
+
+
+def _worker_init(ctx: Ctx) -> None:
+    global _WCTX
+    _WCTX = ctx
+
+
+def _worker_frame(i: int) -> bytes:
+    img = render_frame(_WCTX, i / FPS)
+    if img.mode != "RGB":
+        img = img.convert("RGB")
+    return img.tobytes()
+
+
 def render(script: Script, out: Path, log=print, preview_frames: Path | None = None,
-           stall_limit: float = STALL_LIMIT, max_seconds: float | None = None) -> Path:
+           stall_limit: float = STALL_LIMIT, max_seconds: float | None = None,
+           workers: int | None = None) -> Path:
+    """Dựng video. Khung được vẽ song song trên nhiều tiến trình; canh treo dừng hẳn nếu
+    quá stall_limit giây không ra khung mới, hoặc tổng thời gian vượt max_seconds."""
+    import multiprocessing as mp
+
     w, h = script.size
     layout = make_layout(w, h)
     style = get_style(script.style)
@@ -238,6 +257,8 @@ def render(script: Script, out: Path, log=print, preview_frames: Path | None = N
     n = int(round(script.total * FPS))
     if max_seconds is None:
         max_seconds = max(600.0, n * 0.5)  # trần tổng: 0,5 giây/khung
+    if workers is None:
+        workers = max(1, min(int(os.environ.get("TPS1_WORKERS", 0)) or (os.cpu_count() or 1), 8))
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
 
@@ -254,29 +275,9 @@ def render(script: Script, out: Path, log=print, preview_frames: Path | None = N
            "-movflags", "+faststart", "-shortest", str(out)]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
 
-    state = {"last": time.time(), "frame": 0, "reason": None}
     started = time.time()
-    stop = threading.Event()
-
-    def watchdog():
-        while not stop.wait(2.0):
-            now = time.time()
-            if now - state["last"] > stall_limit:
-                state["reason"] = f"không ra khung mới trong {stall_limit:.0f} giây (kẹt ở khung {state['frame']})"
-            elif now - started > max_seconds:
-                state["reason"] = f"vượt trần thời gian dựng {max_seconds:.0f} giây"
-            if state["reason"]:
-                proc.kill()
-                # đánh thức luồng chính nếu nó kẹt trong một khung; quá 10 giây thì thoát hẳn
-                import _thread
-                _thread.interrupt_main()
-                if not stop.wait(10.0):
-                    print(f"❌ Đã dừng dựng: {state['reason']}", flush=True)
-                    os._exit(3)
-                return
-
-    wd = threading.Thread(target=watchdog, daemon=True)
-    wd.start()
+    reason = None
+    pool = None
     sample_at = set()
     if preview_frames:
         preview_frames.mkdir(parents=True, exist_ok=True)
@@ -284,32 +285,44 @@ def render(script: Script, out: Path, log=print, preview_frames: Path | None = N
             sample_at.add(int((sc.start + min(sc.dur * 0.7, sc.audio_dur + 0.2)) * FPS))
         sample_at.add(n - int(FPS * 1.0))
     try:
+        if workers > 1:
+            pool = mp.get_context("fork").Pool(workers, initializer=_worker_init, initargs=(ctx,))
+            it = pool.imap(_worker_frame, range(n))  # chunksize 1: giữ được next(timeout)
+            get = lambda: it.next(timeout=stall_limit)  # noqa: E731
+        else:
+            _worker_init(ctx)
+            seq = iter(range(n))
+            get = lambda: _worker_frame(next(seq))  # noqa: E731
         last_log = 0.0
         for i in range(n):
-            if state["reason"]:
+            if time.time() - started > max_seconds:
+                reason = f"vượt trần thời gian dựng {max_seconds:.0f} giây"
                 break
-            t = i / FPS
-            frame = render_frame(ctx, t)
-            if frame.size != (w, h) or frame.mode != "RGB":
-                frame = frame.convert("RGB").resize((w, h))
             try:
-                proc.stdin.write(frame.tobytes())
-            except (BrokenPipeError, ValueError):
+                buf = get()
+            except mp.TimeoutError:
+                reason = f"không ra khung mới trong {stall_limit:.0f} giây (kẹt ở khung {i})"
                 break
-            state["last"] = time.time()
-            state["frame"] = i
+            try:
+                proc.stdin.write(buf)
+            except (BrokenPipeError, ValueError):
+                reason = "ffmpeg dừng giữa chừng"
+                break
             if i in sample_at:
-                frame.save(preview_frames / f"frame_{i:05d}.jpg", quality=85)
+                Image.frombytes("RGB", (w, h), buf).save(preview_frames / f"frame_{i:05d}.jpg", quality=85)
             if time.time() - last_log > 5:
                 last_log = time.time()
                 el = time.time() - started
                 eta = el / (i + 1) * (n - i - 1)
                 log(f"  🎞  {i + 1}/{n} khung ({(i + 1) / n:.0%}), còn ~{eta:.0f}s")
     except KeyboardInterrupt:
-        if not state["reason"]:
-            state["reason"] = "người dùng dừng"
+        reason = reason or "người dùng dừng"
     finally:
-        stop.set()
+        if pool is not None:
+            pool.terminate()
+            pool.join()
+        if reason:
+            proc.kill()
         try:
             proc.stdin.close()
         except Exception:
@@ -318,13 +331,13 @@ def render(script: Script, out: Path, log=print, preview_frames: Path | None = N
         for f in tmpdir.iterdir():
             f.unlink()
         tmpdir.rmdir()
-    if state["reason"]:
+    if reason:
         if out.exists():
             out.unlink()
-        raise RenderStalled(f"Đã dừng dựng: {state['reason']}")
+        raise RenderStalled(f"Đã dừng dựng: {reason}")
     if rc != 0:
         raise RuntimeError(f"ffmpeg lỗi (mã {rc})")
-    log(f"  ✅ xong {n} khung trong {time.time() - started:.0f}s → {out}")
+    log(f"  ✅ xong {n} khung trong {time.time() - started:.0f}s ({workers} luồng) → {out}")
     return out
 
 

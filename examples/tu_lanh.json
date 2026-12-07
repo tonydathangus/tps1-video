@@ -1,0 +1,25 @@
+{
+  "title": "Xếp tủ lạnh sao cho đúng",
+  "style": "vetay",
+  "ratio": "9:16",
+  "voice": "Ngọc Huyền",
+  "sources": [
+    {"id": "usda", "name": "USDA FSIS – Refrigeration and Food Safety", "url": "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/refrigeration"}
+  ],
+  "scenes": [
+    {"text": "Tủ lạnh nhà mình đã xếp đúng chưa? Thử kiểm tra ba điều sau nha.",
+     "visual": {"write": "Xếp tủ lạnh đúng cách", "draw": ["tu_lanh"]}},
+    {"text": "Một, ngăn mát nên giữ ở **4 độ C** hoặc thấp hơn.",
+     "source": "usda",
+     "visual": {"title": "Bước 1", "draw": ["tu_lanh", "nhiet_ke"], "labels": ["Ngăn mát", "≤ 4°C"], "connect": true}},
+    {"text": "Hai, thịt cá sống để ở **ngăn dưới cùng**, bọc kín, để nước không nhỏ xuống đồ ăn chín.",
+     "source": "usda",
+     "visual": {"title": "Bước 2", "draw": ["thit", "ca", "dau_tick"], "labels": ["Thịt", "Cá", "Ngăn dưới"]}},
+    {"text": "Ba, đồ ăn thừa nên dùng trong **3 đến 4 ngày**, quá thì bỏ.",
+     "source": "usda",
+     "visual": {"title": "Bước 3", "draw": ["bat_com", "dong_ho", "thung_rac"], "labels": ["Đồ thừa", "3–4 ngày", "Quá hạn"], "connect": true}},
+    {"text": "Xếp đúng một lần, cả tuần yên tâm.",
+     "visual": {"draw": ["la_chan"], "labels": ["Cả nhà an tâm"]}}
+  ],
+  "outro": {"cta": "Theo dõi Thực Phẩm Số Một để có thêm mẹo bếp an toàn!"}
+}
