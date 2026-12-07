@@ -49,7 +49,7 @@ class VeTay(Style):
             cols = min(n, 3 if portrait else 4)
         rows = -(-n // cols)
         cw, ch = bw / cols, bh / rows
-        s = min(cw * 0.78, ch * 0.66)
+        s = min(cw * (0.86 if n <= 2 else 0.78), ch * (0.6 if n <= 2 else 0.66))
         out = []
         for k in range(n):
             r, c = divmod(k, cols)
@@ -78,6 +78,7 @@ class VeTay(Style):
             tip = self._write(img, write, wbox, lt, 0.15, t_write, ctx)
         n = len(items)
         slots = self._slots(n, box, L.portrait) if n else []
+        cell_w = (box[2] - box[0]) / (min(n, 2) if L.portrait else min(n, 4)) * 0.9 if n else 0
         per = min(1.5, (avail - t_write) / max(n, 1)) if n else 0
         fill_l = AALayer(box, 2)
         ink_l = AALayer(box, 2)
@@ -105,7 +106,7 @@ class VeTay(Style):
                 if show <= 0:
                     break
                 q = [(ox + x * sc, oy + y * sc) for x, y in pts]
-                if show >= ln:
+                if p >= 1 or show >= ln - 1e-6:
                     ink_l.line(q, INK + (255,), width)
                     show -= ln
                 else:
@@ -125,12 +126,12 @@ class VeTay(Style):
             if p < 1 and tip is None:
                 tip = (cx, cy)
             if k < len(labels) and labels[k]:
-                label_jobs.append((labels[k], cx, cy + s * 0.56, st + per * 0.9, s))
+                label_jobs.append((labels[k], cx, cy + s * 0.56, st + per * 0.9, s, cell_w))
         fill_l.composite(img)
         ink_l.composite(img)
         d = ImageDraw.Draw(img)
-        for text, cx, ly, st, s in label_jobs:
-            self._label(d, text, cx, ly, lt, st, s, ctx)
+        for text, cx, ly, st, s, cw in label_jobs:
+            self._label(d, text, cx, ly, lt, st, s, ctx, cw)
         # mũi tên nối các hình (tuỳ chọn)
         if v.get("connect") and n >= 2:
             self._connectors(img, slots, lt, start0, per)
@@ -147,23 +148,39 @@ class VeTay(Style):
                 hy = last[1] + k * L.h * 0.55
                 self._hand(img, (hx, hy), ctx, lt)
 
-    def _label(self, d, text, cx, y, lt, st, s, ctx):
+    def _label(self, d, text, cx, y, lt, st, s, ctx, max_w=None):
         p = prog(lt, st, 0.5)
         if p <= 0:
             return
-        f = brand.font("bold", int(min(54, max(30, s * 0.16))) if ctx.layout.portrait else int(min(44, max(26, s * 0.15))))
-        shown = text[:max(1, int(len(text) * p))]
-        w = d.textlength(text, font=f)
-        d.text((cx - w / 2, y), shown, font=f, fill=INK)
-        if p >= 1:
-            uy = y + f.size * 1.25
-            d.line([(cx - w / 2, uy), (cx + w / 2, uy + 3)], fill=brand.ORANGE, width=5)
+        size = int(min(50, max(30, s * 0.15))) if ctx.layout.portrait else int(min(44, max(26, s * 0.15)))
+        f = brand.font("bold", size)
+        lines = brand.wrap(d, text, f, int(max_w)) if max_w else [text]
+        total = sum(len(l) for l in lines)
+        shown = int(total * p)
+        lh = int(size * 1.25)
+        for i, l in enumerate(lines):
+            part = l[:max(0, shown)]
+            shown -= len(l)
+            w = d.textlength(l, font=f)
+            if part:
+                d.text((cx - w / 2, y + i * lh), part, font=f, fill=INK)
+            if p >= 1:
+                uy = y + i * lh + size * 1.2
+                d.line([(cx - w / 2, uy), (cx + w / 2, uy + 3)], fill=brand.ORANGE, width=5)
 
     def _write(self, img, text, box, lt, st, dur, ctx):
         x0, y0, x1, y1 = box
         d = ImageDraw.Draw(img)
-        f, lines, lh = brand.fit_font(d, text, "extrabold", int(x1 - x0 - 80), int(y1 - y0 - 20),
-                                      start=110 if ctx.layout.portrait else 90, min_size=36)
+        if "\n" in text:
+            lines = text.split("\n")
+            size = 110 if ctx.layout.portrait else 90
+            while size > 36 and (max(d.textlength(l, font=brand.font("extrabold", size)) for l in lines) > x1 - x0 - 80
+                                 or len(lines) * size * 1.18 > y1 - y0 - 20):
+                size -= 4
+            f, lh = brand.font("extrabold", size), int(size * 1.18)
+        else:
+            f, lines, lh = brand.fit_font(d, text, "extrabold", int(x1 - x0 - 80), int(y1 - y0 - 20),
+                                          start=110 if ctx.layout.portrait else 90, min_size=36)
         total = sum(len(l) for l in lines)
         p = prog(lt, st, dur)
         shown = int(total * p)

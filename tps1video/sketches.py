@@ -274,7 +274,106 @@ def can():
     return Sk().rect(14, 70, 86, 90, GR, 4).rect(22, 56, 78, 70, W, 3).line((40, 63), (60, 63)).ellipse(50, 50, 28, 8, (235, 240, 245))
 
 
+LG = (95, 190, 110)     # xanh lá tươi
+LY = (214, 196, 110)    # vàng úa
+DK = (110, 90, 70)      # thâm
+
+
+def _leaf(cx, cy, rx, ry, tilt=0.0, droop=0.0):
+    pts = []
+    for k in range(32):
+        t = 2 * math.pi * k / 32
+        x = rx * math.sin(t)
+        y = -ry * math.cos(t)
+        x += droop * (y + ry) ** 2 / (4 * ry)
+        a = math.radians(tilt)
+        pts.append((cx + x * math.cos(a) - y * math.sin(a), cy + x * math.sin(a) + y * math.cos(a)))
+    return pts
+
+
+def la():
+    s = Sk().poly(_leaf(50, 46, 24, 38), LG)
+    s.line((50, 90), (50, 10))
+    for k in range(4):
+        y = 26 + k * 14
+        s.line((50, y + 8), (36, y)).line((50, y + 8), (64, y))
+    return s
+
+
+def la_heo():
+    s = Sk().poly(_leaf(46, 52, 20, 34, tilt=28, droop=18), LY)
+    s.line((30, 92), (40, 70), (54, 44), (72, 30))
+    s.circle(42, 58, 4, (170, 140, 80)).circle(58, 42, 3, (170, 140, 80))
+    return s
+
+
+def cong_rau():
+    s = Sk().rect(42, 30, 58, 94, LG, 6)
+    s.line((46, 36), (46, 88)).line((54, 36), (54, 88))
+    s.poly(_leaf(36, 22, 12, 18, tilt=-30), LG).poly(_leaf(64, 22, 12, 18, tilt=30), LG)
+    return s
+
+
+def cong_tham():
+    s = Sk().poly([(42, 30), (58, 30), (60, 94), (44, 94)], (150, 150, 90))
+    s.rect(43, 66, 59, 94, DK, 4)
+    s.poly(_leaf(34, 26, 11, 16, tilt=-50, droop=10), LY).poly(_leaf(66, 26, 11, 16, tilt=50, droop=-10), LY)
+    s.circle(51, 50, 3, DK).circle(48, 76, 3)
+    return s
+
+
+def bo_rau():
+    s = Sk()
+    for dx, h, t in ((-18, 0, -18), (0, -6, 0), (18, 0, 18)):
+        s.poly(_leaf(50 + dx, 30 + h, 13, 24, tilt=t), LG)
+    for dx in (-8, 0, 8):
+        s.line((50 + dx * 1.6, 50), (50 + dx * .5, 94))
+    s.rect(38, 62, 62, 72, O, 3)
+    return s
+
+
+def ot():
+    """Quả ớt: thân cong, to ở cuống, thon dần về đầu."""
+    n = 24
+    center, width = [], []
+    for k in range(n + 1):
+        t = k / n
+        center.append((26 + 58 * t, 30 + 52 * t ** 1.7))
+        width.append(11 * (1 - t) ** 0.8 + 1)
+    up, down = [], []
+    for k in range(n + 1):
+        (x0, y0) = center[max(0, k - 1)]
+        (x1, y1) = center[min(n, k + 1)]
+        dx, dy = x1 - x0, y1 - y0
+        ln = math.hypot(dx, dy) or 1
+        nx, ny = -dy / ln, dx / ln
+        cx, cy = center[k]
+        up.append((cx + nx * width[k], cy + ny * width[k]))
+        down.append((cx - nx * width[k], cy - ny * width[k]))
+    s = Sk().poly(up + down[::-1], R)
+    s.ellipse(24, 28, 9, 7, G).line((22, 22), (18, 12), (24, 6))
+    s.line((34, 30), (46, 34))
+    return s
+
+
+def mat_cat():
+    s = Sk().rect(36, 30, 64, 94, LG, 4)
+    s.ellipse(50, 30, 14, 7, (205, 235, 200))
+    for dx in (-6, 0, 6):
+        s.circle(50 + dx, 30, 1.6)
+    return s
+
+
+def mat_cat_tham():
+    s = Sk().rect(36, 30, 64, 94, (150, 150, 90), 4)
+    s.ellipse(50, 30, 14, 7, DK)
+    s.line((40, 38), (41, 48)).line((50, 38), (50, 52)).line((60, 38), (59, 46))
+    return s
+
+
 SKETCHES = {
+    "la": la, "la_heo": la_heo, "cong_rau": cong_rau, "cong_tham": cong_tham, "bo_rau": bo_rau, "ot": ot,
+    "mat_cat": mat_cat, "mat_cat_tham": mat_cat_tham,
     "chai": chai, "chai_nuoc_mam": chai_nuoc_mam, "ly": ly, "bat_com": bat_com, "dua": dua, "trung": trung,
     "ca": ca, "thit": thit, "rau": rau, "ca_rot": ca_rot, "ca_chua": ca_chua, "tao": tao, "banh_mi": banh_mi,
     "lo_muoi": lo_muoi, "tu_lanh": tu_lanh, "noi": noi, "chao": chao, "dao": dao, "dong_ho": dong_ho,

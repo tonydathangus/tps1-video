@@ -1,0 +1,173 @@
+{
+  "title": "Đi chợ chọn rau, người sành chỉ nhìn 3 điểm này",
+  "style": "vetay",
+  "ratio": "9:16",
+  "voice": "Ngọc Huyền",
+  "speed": 0.9,
+  "gap": 0.6,
+  "sources": [],
+  "scenes": [
+    {
+      "text": "Đi chợ chọn rau, người sành chỉ nhìn ba điểm này!",
+      "visual": {
+        "title_card": true,
+        "kicker": "MẸO ĐI CHỢ",
+        "title": "Chọn rau: người sành chỉ nhìn 3 điểm"
+      }
+    },
+    {
+      "text": "Một, nhìn lá trước: lá phải **xanh tươi, căng mọng**, không vàng úa, không dập nát, cũng không héo rũ.",
+      "visual": {
+        "title": "① Nhìn lá",
+        "draw": [
+          "la",
+          "la_heo"
+        ],
+        "labels": [
+          "Xanh tươi, căng mọng",
+          "Vàng úa, héo rũ"
+        ]
+      }
+    },
+    {
+      "text": "Hai, nhìn cọng: cọng tươi thì **cứng và giòn**, xanh đều từ gốc tới ngọn, sờ vào không nhớt, không thâm đen.",
+      "visual": {
+        "title": "② Nhìn cọng",
+        "draw": [
+          "cong_rau",
+          "cong_tham"
+        ],
+        "labels": [
+          "Cứng, giòn, xanh đều",
+          "Nhớt, thâm đen"
+        ]
+      }
+    },
+    {
+      "text": "Ba, cầm bó rau lên tay: lá còn cứng cáp, chắc tay, không mềm nhũn, đó là **rau mới hái**.",
+      "visual": {
+        "title": "③ Cầm lên tay",
+        "draw": [
+          "bo_rau",
+          "dau_tick"
+        ],
+        "labels": [
+          "Cứng cáp, chắc tay",
+          "Rau mới hái"
+        ]
+      }
+    },
+    {
+      "text": "Bó rau cầm lên thấy **nặng tay, chắc nịch** là rau còn nhiều nước.",
+      "visual": {
+        "title": "Nặng tay là rau còn nước",
+        "draw": [
+          "bo_rau",
+          "can",
+          "giot_nuoc"
+        ],
+        "labels": [
+          "Cầm lên",
+          "Nặng tay",
+          "Còn nhiều nước"
+        ],
+        "connect": true
+      }
+    },
+    {
+      "text": "Ngoài ba điểm chính đó, người sành còn để ý thêm hai chi tiết nhỏ này nữa.",
+      "visual": {
+        "write": "Thêm 2 chi tiết nhỏ",
+        "draw": [
+          "kinh_lup"
+        ]
+      }
+    },
+    {
+      "text": "Nhìn mặt cuống vừa cắt: cuống còn xanh tươi, mặt cắt **khô ráo** là rau mới cắt,",
+      "visual": {
+        "title": "Mặt cuống vừa cắt",
+        "draw": [
+          "mat_cat",
+          "dau_tick"
+        ],
+        "labels": [
+          "Xanh, khô ráo",
+          "Rau mới cắt"
+        ]
+      }
+    },
+    {
+      "text": "còn cuống **thâm đen, ướt nhũn** là rau đã để lâu.",
+      "visual": {
+        "title": "Mặt cuống vừa cắt",
+        "draw": [
+          "mat_cat_tham",
+          "dau_x"
+        ],
+        "labels": [
+          "Thâm đen, ướt nhũn",
+          "Rau để lâu"
+        ]
+      }
+    },
+    {
+      "text": "Với rau ăn quả như cà chua hay ớt, anh chị nhìn vỏ: vỏ **căng bóng**, màu tươi đều, cuống còn xanh bám chắc vào quả.",
+      "visual": {
+        "title": "Rau ăn quả: nhìn vỏ",
+        "draw": [
+          "ca_chua",
+          "ot"
+        ],
+        "labels": [
+          "Vỏ căng bóng",
+          "Cuống xanh, bám chắc"
+        ]
+      }
+    },
+    {
+      "text": "Nhưng anh chị nhớ nhé, mắt thường chỉ giúp mình biết rau còn tươi hay đã cũ, chứ **không khẳng định được** rau có sạch hay còn dư lượng thuốc hay không.",
+      "visual": {
+        "title": "Mắt thường có giới hạn",
+        "draw": [
+          "kinh_lup",
+          "dau_hoi"
+        ],
+        "labels": [
+          "Biết tươi hay cũ",
+          "Không biết dư lượng thuốc"
+        ]
+      }
+    },
+    {
+      "text": "Muốn chắc chắn, bếp ăn nên chọn nhà cung cấp có **hồ sơ truy xuất** rõ ràng cho từng lô hàng.",
+      "visual": {
+        "title": "Muốn chắc chắn",
+        "draw": [
+          "bang_kiem",
+          "la_chan"
+        ],
+        "labels": [
+          "Hồ sơ truy xuất",
+          "Rõ từng lô hàng"
+        ],
+        "connect": true
+      }
+    },
+    {
+      "text": "Thực Phẩm Số Một, cho mọi bếp ăn.",
+      "visual": {
+        "write": "Thực Phẩm Số Một\ncho mọi bếp ăn",
+        "draw": [
+          "bat_com",
+          "rau"
+        ],
+        "hold": 0.4
+      }
+    }
+  ],
+  "outro": {
+    "cta": "Cho mọi bếp ăn",
+    "sub": "Theo dõi Thực Phẩm Số Một để có thêm mẹo đi chợ"
+  }
+}

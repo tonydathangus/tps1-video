@@ -174,7 +174,8 @@ def build_timeline(script: Script, synth=None, log=print) -> Script:
             a = np.zeros(0, np.float32)
         sc.audio_dur = len(a) / sr
         hold = float(sc.visual.get("hold", 0))
-        sc.dur = max(MIN_SCENE, sc.audio_dur + GAP + hold)
+        gap = float(script.raw.get("gap", GAP))
+        sc.dur = max(MIN_SCENE, sc.audio_dur + gap + hold)
         sc.start = t
         sc.cues = make_cues(sc.text, t, sc.audio_dur) if sc.text else []
         seg = np.zeros(int(round(sc.dur * sr)), np.float32)
