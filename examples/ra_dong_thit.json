@@ -1,0 +1,31 @@
+{
+  "title": "Rã đông thịt sao cho đúng?",
+  "style": "nguoique",
+  "ratio": "9:16",
+  "voice": "Ngọc Huyền",
+  "sources": [
+    {"id": "usda", "name": "USDA FSIS – The Big Thaw", "url": "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/big-thaw-safe-defrosting-methods"}
+  ],
+  "scenes": [
+    {"text": "Thịt đông đá, anh chị hay rã đông kiểu nào?",
+     "visual": {"title_card": true, "kicker": "HOÁ RA", "title": "Rã đông thịt sao cho đúng?"}},
+    {"text": "Nhiều nhà để thịt ngoài bàn bếp cả buổi cho mau mềm.",
+     "visual": {"title": "Cách quen tay", "pose": "chong_hong", "face": "binh_thuong", "props": ["thit", "dong_ho"]}},
+    {"text": "Hoá ra lớp ngoài ấm lên rất nhanh, trong khi lõi thịt vẫn còn đá.",
+     "visual": {"title": "Vấn đề nằm ở lớp ngoài", "pose": "ngac_nhien", "face": "ngac_nhien", "props": ["nhiet_ke", "vi_khuan"]}},
+    {"text": "Vi khuẩn sinh sôi mạnh trong khoảng **4 đến 60 độ C**, nên để lâu ngoài bàn là không an toàn.",
+     "source": "usda",
+     "visual": {"title": "Vùng nguy hiểm", "pose": "chi", "face": "lo_lang", "board": "4°C – 60°C\nvi khuẩn tăng nhanh"}},
+    {"text": "Cách chắc ăn nhất là chuyển thịt xuống **ngăn mát** từ tối hôm trước.",
+     "visual": {"title": "Cách 1: Ngăn mát", "pose": "cam_do", "face": "vui", "props": ["thit", "tu_lanh"]}},
+    {"text": "Cần gấp thì ngâm cả túi kín vào nước lạnh, cứ **30 phút** thay nước một lần.",
+     "source": "usda",
+     "visual": {"title": "Cách 2: Nước lạnh", "pose": "suy_nghi", "face": "suy_nghi", "props": ["noi", "dong_ho"],
+                "bubble": "30 phút thay nước"}},
+    {"text": "Rã đông bằng lò vi sóng thì nấu luôn, đừng để lại cho bữa sau.",
+     "visual": {"title": "Cách 3: Lò vi sóng", "pose": "chi_len", "face": "vui", "props": ["chao_chien", "dau_tick"]}},
+    {"text": "Thịt ngon hay không, bắt đầu từ lúc rã đông đó anh chị!",
+     "visual": {"pose": "an_mung", "face": "cuoi_lon", "hat": "dau_bep", "props": ["tim"]}}
+  ],
+  "outro": {"cta": "Theo dõi Thực Phẩm Số Một để biết thêm mẹo bếp nhé!"}
+}

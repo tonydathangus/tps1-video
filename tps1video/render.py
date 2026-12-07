@@ -1,0 +1,325 @@
+"""Dựng khung hình và xuất MP4 qua ffmpeg, có canh treo (watchdog)."""
+from __future__ import annotations
+
+import os
+import subprocess
+import tempfile
+import threading
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+from . import brand
+from .anim import clamp, ease_out, prog
+from .script import Script, plain
+from .styles import get_style
+
+FPS = 30
+STALL_LIMIT = 60.0   # giây không ra được khung nào → dừng
+
+
+class RenderStalled(RuntimeError):
+    pass
+
+
+@dataclass
+class Layout:
+    w: int
+    h: int
+    logo_xy: tuple[int, int]
+    logo_h: int
+    visual: tuple[int, int, int, int]
+    caption: tuple[int, int, int, int]
+    progress_y: int
+
+    @property
+    def portrait(self) -> bool:
+        return self.h > self.w
+
+
+def make_layout(w: int, h: int) -> Layout:
+    if h > w:  # 9:16
+        return Layout(w, h, (60, 70), 96, (40, 210, w - 40, 1330), (70, 1370, w - 70, 1620), 1680)
+    return Layout(w, h, (48, 34), 62, (90, 120, w - 90, 800), (180, 840, w - 180, 1000), 1050)
+
+
+class Ctx:
+    """Thông tin chung cho các kiểu video khi vẽ."""
+
+    def __init__(self, script: Script, layout: Layout, style):
+        self.script = script
+        self.layout = layout
+        self.style = style
+        self.fps = FPS
+        self.cache: dict = {}
+        self.styles: dict = {}
+
+
+# ---------- lớp phủ chung ----------
+
+def draw_caption(img: Image.Image, ctx: Ctx, t: float) -> None:
+    sc_cues = [c for s in ctx.script.scenes for c in s.cues]
+    cue = next((c for c in sc_cues if c.start <= t < c.end + 0.12), None)
+    if cue is None:
+        return
+    L = ctx.layout
+    x0, y0, x1, y1 = L.caption
+    d = ImageDraw.Draw(img)
+    st = ctx.style
+    size = 64 if L.portrait else 52
+    f = brand.font("extrabold", size)
+    # tách từ, đánh dấu từ nhấn
+    words: list[tuple[str, bool]] = []
+    emph = False
+    for tok in cue.text.split():
+        parts = tok.split("**")
+        for k, part in enumerate(parts):
+            if k > 0:
+                emph = not emph
+            if part:
+                words.append((part, emph))
+    # ngắt dòng
+    max_w = x1 - x0 - 40
+    lines: list[list[tuple[str, bool]]] = [[]]
+    space = d.textlength(" ", font=f)
+    cur = 0.0
+    for wd, e in words:
+        wl = d.textlength(wd, font=f)
+        if lines[-1] and cur + space + wl > max_w:
+            lines.append([])
+            cur = 0
+        cur += (space if lines[-1] else 0) + wl
+        lines[-1].append((wd, e))
+    if len(lines) > 3:
+        f = brand.font("extrabold", int(size * 0.8))
+    lh = int(f.size * 1.22)
+    block_h = lh * len(lines)
+    cy = (y0 + y1) / 2 - block_h / 2
+    a = ease_out(prog(t, cue.start, 0.18))
+    dy = (1 - a) * 18
+    fg, hl, stroke = st.caption_colors()
+    for i, line in enumerate(lines):
+        lw = sum(d.textlength(wd, font=f) for wd, _ in line) + space * (len(line) - 1)
+        x = (x0 + x1) / 2 - lw / 2
+        y = cy + i * lh + dy
+        for wd, e in line:
+            d.text((x, y), wd, font=f, fill=hl if e else fg, stroke_width=6 if stroke else 0,
+                   stroke_fill=stroke)
+            x += d.textlength(wd, font=f) + space
+
+
+def draw_chrome(img: Image.Image, ctx: Ctx, t: float) -> None:
+    L = ctx.layout
+    lg = brand.logo(L.logo_h, on_dark=ctx.style.dark)
+    img.paste(lg, L.logo_xy, lg)
+    # thanh tiến độ
+    d = ImageDraw.Draw(img)
+    total = ctx.script.total
+    p = clamp(t / max(total, 0.01))
+    x0, x1 = (60, L.w - 60)
+    y = L.progress_y
+    d.rounded_rectangle((x0, y, x1, y + 8), 4, fill=ctx.style.track_color())
+    d.rounded_rectangle((x0, y, x0 + max(8, (x1 - x0) * p), y + 8), 4, fill=brand.ORANGE)
+
+
+def draw_source(img: Image.Image, ctx: Ctx, scene) -> None:
+    if not scene.source:
+        return
+    src = ctx.script.sources.get(scene.source)
+    if not src:
+        return
+    L = ctx.layout
+    d = ImageDraw.Draw(img)
+    f = brand.font("semibold", 26 if L.portrait else 22)
+    txt = f"Nguồn: {src.get('name', scene.source)}"
+    y = L.caption[3] + (6 if L.portrait else 0)
+    w = d.textlength(txt, font=f)
+    d.text(((L.w - w) / 2, y), txt, font=f, fill=ctx.style.muted_color())
+
+
+def draw_outro(img: Image.Image, ctx: Ctx, lt: float) -> None:
+    L = ctx.layout
+    d = ImageDraw.Draw(img)
+    a = ease_out(prog(lt, 0, 0.5))
+    bg = Image.new("RGB", img.size, brand.GREEN)
+    img.paste(Image.blend(img, bg, a))
+    d = ImageDraw.Draw(img)
+    lg = brand.logo(int(L.h * (0.09 if L.portrait else 0.16)), on_dark=True)
+    s = 0.85 + 0.15 * ease_out(prog(lt, 0.2, 0.5))
+    lg2 = lg.resize((max(1, int(lg.width * s)), max(1, int(lg.height * s))))
+    cy = L.h * (0.42 if L.portrait else 0.38)
+    if a > 0.3:
+        img.paste(lg2, (int(L.w / 2 - lg2.width / 2), int(cy - lg2.height / 2)), lg2)
+        cta = ctx.script.outro.get("cta", "Theo dõi Thực Phẩm Số Một để biết thêm nhé!")
+        brand.draw_text_block(d, (L.w / 2, cy + lg2.height / 2 + 50), cta, "bold",
+                              54 if L.portrait else 46, brand.WHITE, int(L.w * 0.8))
+        sub = ctx.script.outro.get("sub", "")
+        if sub:
+            brand.draw_text_block(d, (L.w / 2, cy + lg2.height / 2 + 200), sub, "semibold",
+                                  36, (220, 250, 230), int(L.w * 0.8))
+
+
+# ---------- khung hình ----------
+
+def scene_at(script: Script, t: float):
+    for sc in script.scenes:
+        if sc.start <= t < sc.start + sc.dur:
+            return sc
+    return None
+
+
+TRANS = 0.3  # giây chuyển cảnh
+
+
+def style_of(ctx: Ctx, sc):
+    if sc.style == ctx.script.style:
+        return ctx.style
+    st = ctx.styles.get(sc.style)
+    if st is None:
+        st = ctx.styles[sc.style] = get_style(sc.style)
+        st.prepare(ctx)
+    return st
+
+
+def paint_scene(ctx: Ctx, sc, lt: float, t: float) -> Image.Image:
+    st = style_of(ctx, sc)
+    img = st.background(ctx, t).copy()
+    st.draw(img, sc, lt, ctx)
+    return img
+
+
+def render_frame(ctx: Ctx, t: float) -> Image.Image:
+    script = ctx.script
+    L = ctx.layout
+    sc = scene_at(script, t)
+    last = script.scenes[-1]
+    end_t = last.start + last.dur
+    if sc is not None:
+        lt = t - sc.start
+        img = paint_scene(ctx, sc, lt, t)
+        if lt < TRANS and sc.index > 0:
+            prev = script.scenes[sc.index - 1]
+            pimg = paint_scene(ctx, prev, prev.dur, t)
+            img = Image.blend(pimg, img, ease_out(lt / TRANS))
+        draw_source(img, ctx, sc)
+    elif t < (script.scenes[0].start if script.scenes else 0):
+        img = paint_scene(ctx, script.scenes[0], 0, t)
+    else:
+        img = paint_scene(ctx, last, last.dur, t)
+    draw_caption(img, ctx, t)
+    draw_chrome(img, ctx, t)
+    if t >= end_t:
+        draw_outro(img, ctx, t - end_t)
+    return img
+
+
+def render(script: Script, out: Path, log=print, preview_frames: Path | None = None,
+           stall_limit: float = STALL_LIMIT, max_seconds: float | None = None) -> Path:
+    w, h = script.size
+    layout = make_layout(w, h)
+    style = get_style(script.style)
+    ctx = Ctx(script, layout, style)
+    style.prepare(ctx)
+    n = int(round(script.total * FPS))
+    if max_seconds is None:
+        max_seconds = max(600.0, n * 0.5)  # trần tổng: 0,5 giây/khung
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+
+    from .tts import write_wav
+    tmpdir = Path(tempfile.mkdtemp(prefix="tps1v_"))
+    wav = tmpdir / "voice.wav"
+    write_wav(wav, script.audio, script.sr)
+
+    cmd = ["ffmpeg", "-y", "-loglevel", "error",
+           "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(FPS), "-i", "-",
+           "-i", str(wav),
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+           "-c:a", "aac", "-b:a", "160k", "-ar", "48000",
+           "-movflags", "+faststart", "-shortest", str(out)]
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+
+    state = {"last": time.time(), "frame": 0, "reason": None}
+    started = time.time()
+    stop = threading.Event()
+
+    def watchdog():
+        while not stop.wait(2.0):
+            now = time.time()
+            if now - state["last"] > stall_limit:
+                state["reason"] = f"không ra khung mới trong {stall_limit:.0f} giây (kẹt ở khung {state['frame']})"
+            elif now - started > max_seconds:
+                state["reason"] = f"vượt trần thời gian dựng {max_seconds:.0f} giây"
+            if state["reason"]:
+                proc.kill()
+                # đánh thức luồng chính nếu nó kẹt trong một khung; quá 10 giây thì thoát hẳn
+                import _thread
+                _thread.interrupt_main()
+                if not stop.wait(10.0):
+                    print(f"❌ Đã dừng dựng: {state['reason']}", flush=True)
+                    os._exit(3)
+                return
+
+    wd = threading.Thread(target=watchdog, daemon=True)
+    wd.start()
+    sample_at = set()
+    if preview_frames:
+        preview_frames.mkdir(parents=True, exist_ok=True)
+        for sc in script.scenes:
+            sample_at.add(int((sc.start + min(sc.dur * 0.7, sc.audio_dur + 0.2)) * FPS))
+        sample_at.add(n - int(FPS * 1.0))
+    try:
+        last_log = 0.0
+        for i in range(n):
+            if state["reason"]:
+                break
+            t = i / FPS
+            frame = render_frame(ctx, t)
+            if frame.size != (w, h) or frame.mode != "RGB":
+                frame = frame.convert("RGB").resize((w, h))
+            try:
+                proc.stdin.write(frame.tobytes())
+            except (BrokenPipeError, ValueError):
+                break
+            state["last"] = time.time()
+            state["frame"] = i
+            if i in sample_at:
+                frame.save(preview_frames / f"frame_{i:05d}.jpg", quality=85)
+            if time.time() - last_log > 5:
+                last_log = time.time()
+                el = time.time() - started
+                eta = el / (i + 1) * (n - i - 1)
+                log(f"  🎞  {i + 1}/{n} khung ({(i + 1) / n:.0%}), còn ~{eta:.0f}s")
+    except KeyboardInterrupt:
+        if not state["reason"]:
+            state["reason"] = "người dùng dừng"
+    finally:
+        stop.set()
+        try:
+            proc.stdin.close()
+        except Exception:
+            pass
+        rc = proc.wait()
+        for f in tmpdir.iterdir():
+            f.unlink()
+        tmpdir.rmdir()
+    if state["reason"]:
+        if out.exists():
+            out.unlink()
+        raise RenderStalled(f"Đã dừng dựng: {state['reason']}")
+    if rc != 0:
+        raise RuntimeError(f"ffmpeg lỗi (mã {rc})")
+    log(f"  ✅ xong {n} khung trong {time.time() - started:.0f}s → {out}")
+    return out
+
+
+def still(script: Script, t: float, path: Path) -> Path:
+    """Xuất một khung hình tĩnh (dùng để soát nhanh)."""
+    w, h = script.size
+    style = get_style(script.style)
+    ctx = Ctx(script, make_layout(w, h), style)
+    style.prepare(ctx)
+    render_frame(ctx, t).save(path)
+    return path
