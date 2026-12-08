@@ -10,31 +10,112 @@
   "scenes": [
     {
       "text": "Đi chợ chọn tôm, người sành chỉ nhìn **3 điểm** này!",
-      "visual": {"image": "tom_than", "zoom": [1.0, 1.18], "focus": [0.5, 0.45],
-                 "kicker": "ĐI CHỢ CHỌN TÔM", "big": ["Người sành chỉ nhìn", "3 điểm này!"],
-                 "credit": "Sannidhishetty / Wikimedia Commons (CC0)"}
+      "visual": {
+        "image": "tom_than",
+        "zoom": [
+          1.0,
+          1.18
+        ],
+        "focus": [
+          0.5,
+          0.45
+        ],
+        "kicker": "ĐI CHỢ CHỌN TÔM",
+        "big": [
+          "Người sành chỉ nhìn",
+          "3 điểm này!"
+        ],
+        "credit": "Sannidhishetty / Wikimedia Commons (CC0)"
+      }
     },
     {
       "text": "Nhìn vỏ trước: vỏ tôm **bóng, trong** và **ôm sát thân**.",
-      "visual": {"image": "tom_vo", "zoom": [1.0, 1.25], "focus": [0.48, 0.56], "step": 1, "title": "Nhìn vỏ",
-                 "mark": {"x": 0.48, "y": 0.56, "r": 0.06, "t": 0.5},
-                 "checks": ["Bóng", "Trong", "Ôm sát thân"],
-                 "credit": "PattayaPatrol / Wikimedia Commons (CC BY-SA 4.0)"}
+      "visual": {
+        "image": "tom_vo",
+        "zoom": [
+          1.0,
+          1.3
+        ],
+        "focus": [
+          0.42,
+          0.6
+        ],
+        "step": 1,
+        "title": "Nhìn vỏ",
+        "mark": {
+          "x": 0.42,
+          "y": 0.66,
+          "r": 0.06,
+          "t": 0.5
+        },
+        "checks": [
+          "Bóng",
+          "Trong",
+          "Ôm sát thân"
+        ],
+        "credit": "Fumikas Sagisavas / Wikimedia Commons (CC0)"
+      }
     },
     {
       "text": "Nhìn đầu tôm: đầu tôm **dính chặt** vào thân, không long ra.",
-      "visual": {"image": "tom_dau", "fit": true, "zoom": [1.0, 1.75], "focus": [0.42, 0.27], "step": 2, "title": "Nhìn đầu",
-                 "mark": {"x": 0.45, "y": 0.26, "r": 0.06, "t": 1.0},
-                 "checks": ["Dính chặt vào thân", "Không long ra"],
-                 "credit": "Wikimedia Commons (CC BY-SA 3.0)"}
+      "visual": {
+        "image": "tom_su",
+        "fit": true,
+        "zoom": [
+          1.0,
+          1.6
+        ],
+        "focus": [
+          0.62,
+          0.4
+        ],
+        "step": 2,
+        "title": "Nhìn đầu",
+        "mark": {
+          "x": 0.53,
+          "y": 0.36,
+          "r": 0.07,
+          "t": 1.0
+        },
+        "checks": [
+          "Dính chặt vào thân",
+          "Không long ra"
+        ],
+        "credit": "Louisiana Sea Grant / Wikimedia Commons (CC BY 2.0)"
+      }
     },
     {
       "text": "Nhìn thân và đuôi: thân tôm **cong tự nhiên**, đuôi **xếp gọn**.",
-      "visual": {"image": "tom_dau", "fit": true, "zoom": [1.1, 1.35], "focus": [0.68, 0.3], "step": 3, "title": "Nhìn thân và đuôi",
-                 "mark": [{"x": 0.64, "y": 0.22, "r": 0.07, "t": 0.6, "label": "Thân cong"},
-                          {"x": 0.915, "y": 0.355, "r": 0.055, "t": 1.9, "label": "Đuôi gọn"}],
-                 "credit": "Wikimedia Commons (CC BY-SA 3.0)"}
+      "visual": {
+        "image": "tom_su",
+        "fit": true,
+        "zoom": [
+          1.0,
+          1.3
+        ],
+        "focus": [
+          0.42,
+          0.42
+        ],
+        "step": 3,
+        "title": "Nhìn thân và đuôi",
+        "mark": {
+          "x": 0.33,
+          "y": 0.36,
+          "r": 0.09,
+          "t": 0.5
+        },
+        "credit": "Louisiana Sea Grant / Wikimedia Commons (CC BY 2.0)",
+        "checks": [
+          "Thân cong tự nhiên",
+          "Đuôi xếp gọn"
+        ]
+      }
     }
   ],
-  "outro": {"hotline": "089 890 2222", "web": "thucphamsomot.vn", "dur": 3.5}
+  "outro": {
+    "hotline": "089 890 2222",
+    "web": "thucphamsomot.vn",
+    "dur": 3.5
+  }
 }
