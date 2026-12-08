@@ -31,7 +31,7 @@ SUB_FONT = FONT / "BeVietnamPro_400Regular_Italic.ttf"
 GOLD = (247, 211, 28)
 XF = 0.7  # thời gian chuyển cảnh (giây)
 VO_T0 = 0.6  # giọng đọc bắt đầu sau khi vào cảnh
-VO_TAIL = 2.0  # khoảng lặng sau câu đọc
+VO_TAIL = 1.2  # khoảng lặng sau câu đọc
 
 
 @lru_cache(maxsize=16)
