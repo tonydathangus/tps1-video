@@ -48,7 +48,8 @@ class AnhThat(Style):
     name = "anhthat"
     label = "Ảnh thật – ảnh chụp thật, zoom chậm, khoanh chỗ cần nhìn"
     dark = True
-    logo_scale = 1.4
+    logo_scale = 1.8
+    logo_plain = True  # logo trong suốt, chỉ đổ bóng (không thẻ trắng)
     keys = {"image", "fit", "focus", "zoom", "step", "kicker", "checks", "mark", "credit", "big"}
 
     def caption_colors(self):
@@ -197,6 +198,8 @@ class AnhThat(Style):
         times = chip_times(scene)
         f = brand.font("extrabold", 46)
         y0 = 1190
+        bad = [c.startswith("!") for c in checks]
+        checks = [c.lstrip("!") for c in checks]
         widths = [d.textlength(c, font=f) + 120 for c in checks]
         # xếp hàng, tràn thì xuống dòng
         rows, cur = [[]], 0
@@ -220,8 +223,13 @@ class AnhThat(Style):
                     d.rounded_rectangle((cx - ww / 2, y - hh / 2, cx + ww / 2, y + hh / 2), 42, fill=brand.WHITE)
                     if a > 0.6:
                         bx = cx - w / 2 + 44
-                        d.ellipse((bx - 26, y - 26, bx + 26, y + 26), fill=brand.GREEN)
-                        d.line((bx - 13, y + 1, bx - 3, y + 11, bx + 14, y - 11), fill=brand.WHITE, width=7, joint="curve")
+                        if bad[i]:
+                            d.ellipse((bx - 26, y - 26, bx + 26, y + 26), fill=(225, 45, 45))
+                            d.line((bx - 11, y - 11, bx + 11, y + 11), fill=brand.WHITE, width=7)
+                            d.line((bx - 11, y + 11, bx + 11, y - 11), fill=brand.WHITE, width=7)
+                        else:
+                            d.ellipse((bx - 26, y - 26, bx + 26, y + 26), fill=brand.GREEN)
+                            d.line((bx - 13, y + 1, bx - 3, y + 11, bx + 14, y - 11), fill=brand.WHITE, width=7, joint="curve")
                         d.text((bx + 40, y), checks[i], font=f, fill=brand.INK, anchor="lm")
                 x += widths[i] + 20
 

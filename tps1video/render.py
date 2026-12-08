@@ -122,12 +122,37 @@ def draw_caption(img: Image.Image, ctx: Ctx, t: float) -> None:
             x += space
 
 
+_SHADOW_CACHE: dict = {}
+
+
+def _logo_shadowed(h: int) -> Image.Image:
+    """Logo nền trong suốt kèm quầng tối mờ phía sau để nổi trên ảnh."""
+    if h not in _SHADOW_CACHE:
+        from PIL import ImageFilter
+        lg = brand.logo(h, on_dark=False)
+        pad = 20
+        out = Image.new("RGBA", (lg.width + 2 * pad, lg.height + 2 * pad), (0, 0, 0, 0))
+        a = Image.new("L", out.size, 0)
+        a.paste(lg.getchannel("A"), (pad, pad))
+        a = a.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(9))
+        a = a.point(lambda v: int(v * 0.75))
+        out.paste(Image.new("RGBA", out.size, (0, 0, 0, 255)), (0, 0), a)
+        out.alpha_composite(lg, (pad, pad))
+        _SHADOW_CACHE[h] = out
+    return _SHADOW_CACHE[h]
+
+
 def draw_chrome(img: Image.Image, ctx: Ctx, t: float, st=None) -> None:
     L = ctx.layout
     st = st or ctx.style
     if ctx.script.raw.get("logo", True):
-        lg = brand.logo(int(L.logo_h * getattr(st, "logo_scale", 1.0)), on_dark=st.dark)
-        img.paste(lg, L.logo_xy, lg)
+        h = int(L.logo_h * getattr(st, "logo_scale", 1.0))
+        if getattr(st, "logo_plain", False):
+            lg = _logo_shadowed(h)
+            img.paste(lg, (L.logo_xy[0] - 20, L.logo_xy[1] - 20), lg)
+        else:
+            lg = brand.logo(h, on_dark=st.dark)
+            img.paste(lg, L.logo_xy, lg)
     # thanh tiến độ
     d = ImageDraw.Draw(img)
     total = ctx.script.total
