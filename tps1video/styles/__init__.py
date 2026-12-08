@@ -15,7 +15,10 @@ def get_style(name: str):
     if name == "bantin":
         from .bantin import BanTin
         return BanTin()
+    if name == "minhhoa":
+        from .minhhoa import MinhHoa
+        return MinhHoa()
     raise ValueError(f"Không có kiểu '{name}'")
 
 
-ALL = ("nguoique", "neon", "vetay", "bantin")
+ALL = ("nguoique", "neon", "vetay", "bantin", "minhhoa")

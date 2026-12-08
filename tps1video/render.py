@@ -122,9 +122,10 @@ def draw_caption(img: Image.Image, ctx: Ctx, t: float) -> None:
             x += space
 
 
-def draw_chrome(img: Image.Image, ctx: Ctx, t: float) -> None:
+def draw_chrome(img: Image.Image, ctx: Ctx, t: float, st=None) -> None:
     L = ctx.layout
-    lg = brand.logo(L.logo_h, on_dark=ctx.style.dark)
+    st = st or ctx.style
+    lg = brand.logo(L.logo_h, on_dark=st.dark)
     img.paste(lg, L.logo_xy, lg)
     # thanh tiến độ
     d = ImageDraw.Draw(img)
@@ -132,7 +133,7 @@ def draw_chrome(img: Image.Image, ctx: Ctx, t: float) -> None:
     p = clamp(t / max(total, 0.01))
     x0, x1 = (60, L.w - 60)
     y = L.progress_y
-    d.rounded_rectangle((x0, y, x1, y + 8), 4, fill=ctx.style.track_color())
+    d.rounded_rectangle((x0, y, x1, y + 8), 4, fill=st.track_color())
     d.rounded_rectangle((x0, y, x0 + max(8, (x1 - x0) * p), y + 8), 4, fill=brand.ORANGE)
 
 
@@ -221,7 +222,7 @@ def render_frame(ctx: Ctx, t: float) -> Image.Image:
     else:
         img = paint_scene(ctx, last, last.dur, t)
     draw_caption(img, ctx, t)
-    draw_chrome(img, ctx, t)
+    draw_chrome(img, ctx, t, style_of(ctx, sc) if sc is not None else None)
     if t >= end_t:
         draw_outro(img, ctx, t - end_t)
     return img

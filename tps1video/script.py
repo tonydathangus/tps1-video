@@ -8,11 +8,12 @@ from pathlib import Path
 
 import numpy as np
 
-STYLES = ("nguoique", "neon", "vetay", "bantin")
+STYLES = ("nguoique", "neon", "vetay", "bantin", "minhhoa")
 STYLE_ALIASES = {
     "stickman": "nguoique", "nguoi-que": "nguoique", "người que": "nguoique",
     "neon3d": "neon", "3d": "neon", "3d-neon": "neon",
     "handdrawn": "vetay", "ve-tay": "vetay", "vẽ tay": "vetay",
+    "illustration": "minhhoa", "minh-hoa": "minhhoa", "minh hoạ": "minhhoa", "canva": "minhhoa",
     "news": "bantin", "ban-tin": "bantin", "bản tin": "bantin", "data": "bantin",
 }
 RATIOS = {"9:16": (1080, 1920), "16:9": (1920, 1080)}

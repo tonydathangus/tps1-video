@@ -1,0 +1,133 @@
+{
+  "title": "Quản trị rủi ro tài chính: lúc có tiền và lúc hết tiền",
+  "style": "minhhoa",
+  "ratio": "9:16",
+  "voice": "Thiện Minh",
+  "gap": 0.5,
+  "sources": [
+    {
+      "id": "warren",
+      "name": "E. Warren & A. Warren Tyagi – All Your Worth (2005), quy tắc 50/30/20",
+      "note": "Sách gốc giới thiệu cách chia thu nhập 50/30/20"
+    }
+  ],
+  "scenes": [
+    {
+      "text": "Tiền vào thì vui, tiền không vào thì lo. Quản trị rủi ro tài chính là chuẩn bị sẵn cho cả hai lúc đó.",
+      "visual": {
+        "title_card": true,
+        "kicker": "TÀI CHÍNH",
+        "title": "Quản trị rủi ro tài chính",
+        "subtitle": "Lúc có tiền và lúc hết tiền",
+        "image": "qt_mo_dau"
+      }
+    },
+    {
+      "text": "Lúc tiền vào đều, rủi ro lớn nhất lại nằm ở chỗ **tiêu theo cảm hứng**. Thu nhập tăng, chi tiêu cũng tăng theo lúc nào không hay.",
+      "visual": {
+        "chapter": "LÚC CÓ TIỀN",
+        "title": "Cẩn thận tiêu theo cảm hứng",
+        "image": "qt_tieu_cam_hung",
+        "bg": "cam"
+      }
+    },
+    {
+      "text": "Việc đầu tiên là **trích tiết kiệm ngay khi nhận lương**, rồi mới tiêu phần còn lại.",
+      "visual": {
+        "chapter": "LÚC CÓ TIỀN",
+        "title": "Tiết kiệm trước, tiêu sau",
+        "image": "qt_heo_dat",
+        "bg": "xanh_la"
+      }
+    },
+    {
+      "text": "Một cách chia dễ nhớ là **50, 30, 20**: một nửa cho nhu cầu thiết yếu, ba mươi phần trăm cho mong muốn, hai mươi phần trăm để tiết kiệm và trả nợ.",
+      "source": "warren",
+      "visual": {
+        "title": "Quy tắc 50/30/20",
+        "type": "vanh_khuyen",
+        "data": [
+          {
+            "label": "Thiết yếu",
+            "value": 50
+          },
+          {
+            "label": "Mong muốn",
+            "value": 30
+          },
+          {
+            "label": "Tiết kiệm, trả nợ",
+            "value": 20
+          }
+        ]
+      },
+      "style": "bantin"
+    },
+    {
+      "text": "Tiếp theo, xây một **quỹ dự phòng** đủ trang trải vài tháng sinh hoạt, chỉ dùng khi có biến.",
+      "visual": {
+        "chapter": "LÚC CÓ TIỀN",
+        "title": "Quỹ dự phòng là chiếc ô",
+        "image": "qt_quy_du_phong",
+        "bg": "xanh_duong"
+      }
+    },
+    {
+      "text": "Và đừng bỏ hết trứng vào một giỏ. Chia tiền ra nhiều nơi, đừng dồn tất cả vào một kênh.",
+      "visual": {
+        "chapter": "LÚC CÓ TIỀN",
+        "title": "Đừng bỏ hết trứng vào một giỏ",
+        "image": "qt_gio_trung",
+        "bg": "vang"
+      }
+    },
+    {
+      "text": "Còn khi thu nhập giảm, hay bất ngờ mất việc thì sao?",
+      "visual": {
+        "chapter": "LÚC HẾT TIỀN",
+        "title": "Khi tiền không vào",
+        "image": "qt_bao_tai_chinh",
+        "bg": "tim"
+      }
+    },
+    {
+      "text": "Đầu tiên, bình tĩnh rà lại chi tiêu. **Cắt ngay khoản không thiết yếu**, giữ lại phần ăn, ở và đi lại.",
+      "visual": {
+        "chapter": "LÚC HẾT TIỀN",
+        "title": "Cắt khoản không thiết yếu",
+        "image": "qt_cat_chi_tieu",
+        "bg": "hong"
+      }
+    },
+    {
+      "text": "Dùng quỹ dự phòng trước, **tránh vay nóng lãi cao**, vì nợ chồng nợ mới là cái bẫy khó thoát.",
+      "visual": {
+        "chapter": "LÚC HẾT TIỀN",
+        "title": "Tránh bẫy vay nóng",
+        "image": "qt_bay_vay_nong",
+        "bg": "do"
+      }
+    },
+    {
+      "text": "Khoản nợ nào lãi cao thì ưu tiên trả trước. Cần thì chủ động nói chuyện với ngân hàng, và tìm thêm nguồn thu nhỏ.",
+      "visual": {
+        "chapter": "LÚC HẾT TIỀN",
+        "title": "Ưu tiên nợ lãi cao",
+        "image": "qt_ke_hoach",
+        "bg": "xanh_ngoc"
+      }
+    },
+    {
+      "text": "Có tiền thì để dành cho lúc thiếu. Thiếu tiền thì giữ bình tĩnh, giữ kỷ luật. Đó là **quản trị rủi ro tài chính**.",
+      "visual": {
+        "title": "Nắng nhớ chuẩn bị ô",
+        "image": "qt_ket",
+        "bg": "xanh_la",
+        "hold": 0.5
+      }
+    }
+  ],
+  "outro": {
+    "cta": "Theo dõi để quản lý tiền bạc vững vàng hơn nhé!"
+  }
+}
