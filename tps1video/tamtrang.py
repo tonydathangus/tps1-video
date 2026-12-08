@@ -30,6 +30,8 @@ QUOTE_FONT = FONT / "PlayfairDisplay_500Medium_Italic.ttf"
 SUB_FONT = FONT / "BeVietnamPro_400Regular_Italic.ttf"
 GOLD = (247, 211, 28)
 XF = 0.7  # thời gian chuyển cảnh (giây)
+VO_T0 = 0.6  # giọng đọc bắt đầu sau khi vào cảnh
+VO_TAIL = 2.0  # khoảng lặng sau câu đọc
 
 
 @lru_cache(maxsize=16)
@@ -48,14 +50,31 @@ class Shot:
         self.dur = float(d.get("dur", max(4.8, 2.2 + txt_len / 22 + 2.4)))
         self.start = start
         self.flash = bool(d.get("flash"))
+        self.vo = None      # (audio, sr) giọng đọc
+        self.vo_dur = 0.0
+        self.vo_t0 = VO_T0 + (0.4 if self.flash else 0.0)
+
+    def say_text(self) -> str:
+        d = self.d
+        if d.get("say"):
+            return d["say"]
+        if d.get("head"):
+            return f"{d['head'].rstrip('.…')}, {d.get('sub', '').rstrip('.…')}."
+        return d.get("quote", "")
 
 
 def load(path: Path):
     raw = json.loads(Path(path).read_text(encoding="utf-8"))
     base = Path(path).parent
     shots, t = [], 0.0
+    voice = raw.get("voice")
     for d in raw["shots"]:
         s = Shot(d, base, t)
+        if voice:
+            from . import tts
+            a, sr = tts.synth(s.say_text(), voice, float(raw.get("speed", 0.9)))
+            s.vo, s.vo_dur = (a, sr), len(a) / sr
+            s.dur = max(float(d.get("dur", 0)), s.vo_t0 + s.vo_dur + VO_TAIL + XF * 0.5)
         shots.append(s)
         t += s.dur - XF
     total = t + XF
@@ -249,12 +268,20 @@ def draw_text(img: Image.Image, shot: Shot, lt: float):
         y = int(H * d.get("y", 0.6))
         draw_head(img, d["head"], lt, y, fade)
         if d.get("sub"):
-            draw_typed(img, d["sub"], SUB_FONT, 40, lt, 1.0, 24, y + 52, fade, color=(245, 245, 245))
+            t0, cps = 1.0, 24
+            if shot.vo_dur:
+                hl, sl = len(d["head"]) + 2, len(d["sub"])
+                t0 = shot.vo_t0 + shot.vo_dur * hl / (hl + sl)
+                cps = sl / max(0.6, shot.vo_dur * sl / (hl + sl)) * 1.1
+            draw_typed(img, d["sub"], SUB_FONT, 40, lt, t0, cps, y + 52, fade, color=(245, 245, 245))
     elif d.get("quote"):
         y = int(H * d.get("y", 0.62))
-        h = draw_typed(img, d["quote"], QUOTE_FONT, 56, lt, 0.5, 20, y, fade, max_w=W - 200, quotes=True)
+        t0, cps = 0.5, 20
+        if shot.vo_dur:
+            t0, cps = shot.vo_t0 - 0.1, (len(d["quote"]) + 2) / shot.vo_dur * 1.12
+        h = draw_typed(img, d["quote"], QUOTE_FONT, 56, lt, t0, cps, y, fade, max_w=W - 200, quotes=True)
         if d.get("sign"):
-            appear = 0.5 + (len(d["quote"]) + 2) / 20 + 0.6
+            appear = t0 + (len(d["quote"]) + 2) / cps + 0.6
             op = clamp((lt - appear) / 0.6) * fade
             if op > 0:
                 f = _font(str(SUB_FONT), 34)
@@ -343,7 +370,30 @@ def render(path: str, out: str | None = None, preview: list[float] | None = None
     music = raw.get("music")
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
            "-r", str(FPS), "-i", "-"]
-    if music:
+    vo_wav = None
+    if any(s.vo for s in shots):
+        import soundfile as sf
+        sr = shots[0].vo[1]
+        track = np.zeros(int((total + 1) * sr), np.float32)
+        for s in shots:
+            if s.vo:
+                a = s.vo[0].astype(np.float32)
+                i0 = int((s.start + s.vo_t0) * sr)
+                track[i0:i0 + len(a)] += a[: len(track) - i0]
+        pk = np.abs(track).max()
+        if pk > 0:
+            track *= 0.89 / pk
+        vo_wav = out.with_suffix(".giong.wav")
+        sf.write(vo_wav, track, sr)
+    if music and vo_wav:
+        mp_ = base / music
+        g = raw.get("music_gain", 0.28)
+        cmd += ["-ss", str(raw.get("music_start", 0)), "-i", str(mp_), "-i", str(vo_wav),
+                "-filter_complex",
+                f"[1:a]afade=t=in:d=1.2,afade=t=out:st={total - 2.8:.2f}:d=2.8,volume={g}[m];"
+                f"[2:a]volume=1.0[v];[m][v]amix=inputs=2:normalize=0:duration=first[a]",
+                "-map", "0:v", "-map", "[a]", "-c:a", "aac", "-b:a", "192k", "-t", f"{total:.2f}"]
+    elif music:
         mp_ = base / music
         cmd += ["-ss", str(raw.get("music_start", 0)), "-i", str(mp_),
                 "-af", f"afade=t=in:d=1.2,afade=t=out:st={total - 2.8:.2f}:d=2.8,volume={raw.get('music_gain', 0.9)}",
