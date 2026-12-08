@@ -1,0 +1,75 @@
+{
+  "title": "Tâm trạng đàn ông",
+  "music": "../assets/tamtrang/gymnopedie1.mp3",
+  "music_start": 0,
+  "music_gain": 1.0,
+  "shots": [
+    {
+      "image": "../assets/tamtrang/01_duong.jpg",
+      "focus": [
+        0.5,
+        0.55
+      ],
+      "head": "Đàn ông",
+      "sub": "không phải không biết mệt...",
+      "y": 0.72
+    },
+    {
+      "image": "../assets/tamtrang/02_mua.jpg",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "head": "Chỉ là...",
+      "sub": "không biết kể với ai"
+    },
+    {
+      "image": "../assets/tamtrang/03_cuaso.jpg",
+      "focus": [
+        0.33,
+        0.5
+      ],
+      "head": "Vui thì chia sẻ",
+      "sub": "buồn thì tự mình giữ lấy"
+    },
+    {
+      "image": "../assets/tamtrang/04_da.jpg",
+      "focus": [
+        0.6,
+        0.5
+      ],
+      "head": "Lặng lẽ gánh vác",
+      "sub": "để người mình thương được bình yên"
+    },
+    {
+      "image": "../assets/tamtrang/05_ghe.jpg",
+      "focus": [
+        0.5,
+        0.78
+      ],
+      "flash": true,
+      "quote": "Có những ngày mệt đến mức chẳng muốn nói gì, chỉ muốn ngồi yên một chút.",
+      "y": 0.42
+    },
+    {
+      "image": "../assets/tamtrang/06_cau.jpg",
+      "focus": [
+        0.52,
+        0.5
+      ],
+      "quote": "Đàn ông không khóc trước mặt ai. Nước mắt của họ chảy ngược vào trong.",
+      "y": 0.24
+    },
+    {
+      "image": "../assets/tamtrang/07_ho.jpg",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "dur": 8.0,
+      "quote": "Sau tất cả, điều đàn ông cần chỉ là một câu: Anh vất vả rồi.",
+      "sign": "Credit: Kenny Phạm",
+      "y": 0.68
+    }
+  ]
+}
