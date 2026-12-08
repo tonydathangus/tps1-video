@@ -4,22 +4,78 @@
   "speed": 1.0,
   "music": "../assets/tamtrang/gymnopedie1.mp3",
   "music_start": 0,
-  "music_gain": 0.28,
+  "music_gain": 0.55,
   "shots": [
-    {"image": "../assets/tamtrang/01_duong.jpg", "focus": [0.5, 0.55], "y": 0.72,
-     "head": "Độc thân lâu rồi", "sub": "quen luôn cảm giác một mình"},
-    {"image": "../assets/tamtrang/02_mua.jpg", "focus": [0.5, 0.5],
-     "head": "Đi ăn một mình", "sub": "về nhà cũng một mình"},
-    {"image": "../assets/tamtrang/03_cuaso.jpg", "focus": [0.33, 0.5],
-     "head": "Vui chẳng biết kể ai", "sub": "buồn cũng chẳng ai hay"},
-    {"image": "../assets/tamtrang/04_da.jpg", "focus": [0.6, 0.5],
-     "head": "Không phải không muốn yêu", "sub": "chỉ là sợ thương nhầm thêm lần nữa"},
-    {"image": "../assets/tamtrang/05_ghe.jpg", "focus": [0.5, 0.78], "y": 0.42, "flash": true,
-     "quote": "Có những tối nằm lướt điện thoại, chẳng chờ tin nhắn của ai, mà vẫn mở ra xem hoài."},
-    {"image": "../assets/tamtrang/06_cau.jpg", "focus": [0.52, 0.5], "y": 0.24,
-     "quote": "Người ta hỏi sao chưa có người yêu. Mình cười, bảo chưa muốn. Chứ thật ra là chưa có ai muốn mình."},
-    {"image": "../assets/tamtrang/07_ho.jpg", "focus": [0.5, 0.5], "y": 0.68, "dur": 9.0,
-     "quote": "Thôi thì cứ thương mình trước đã. Người đúng đến muộn một chút, nhưng sẽ ở lại lâu.",
-     "sign": "Credit: Kenny Phạm"}
-  ]
+    {
+      "image": "../assets/tamtrang/01_duong.jpg",
+      "focus": [
+        0.5,
+        0.55
+      ],
+      "y": 0.72,
+      "head": "Độc thân lâu rồi",
+      "sub": "quen luôn cảm giác một mình"
+    },
+    {
+      "image": "../assets/tamtrang/02_mua.jpg",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "head": "Đi ăn một mình",
+      "sub": "về nhà cũng một mình"
+    },
+    {
+      "image": "../assets/tamtrang/03_cuaso.jpg",
+      "focus": [
+        0.33,
+        0.5
+      ],
+      "head": "Vui chẳng biết kể ai",
+      "sub": "buồn cũng chẳng ai hay"
+    },
+    {
+      "image": "../assets/tamtrang/04_da.jpg",
+      "focus": [
+        0.6,
+        0.5
+      ],
+      "head": "Không phải không muốn yêu",
+      "sub": "chỉ là sợ thương nhầm thêm lần nữa"
+    },
+    {
+      "image": "../assets/tamtrang/05_ghe.jpg",
+      "focus": [
+        0.5,
+        0.78
+      ],
+      "y": 0.42,
+      "flash": true,
+      "quote": "Có những tối nằm lướt điện thoại, chẳng chờ tin nhắn của ai, mà vẫn mở ra xem hoài.",
+      "pause": 0.9
+    },
+    {
+      "image": "../assets/tamtrang/06_cau.jpg",
+      "focus": [
+        0.52,
+        0.5
+      ],
+      "y": 0.24,
+      "quote": "Người ta hỏi sao chưa có người yêu. Mình cười, bảo chưa muốn. Chứ thật ra là chưa có ai muốn mình.",
+      "pause": 0.9
+    },
+    {
+      "image": "../assets/tamtrang/07_ho.jpg",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "y": 0.68,
+      "dur": 9.0,
+      "quote": "Thôi thì cứ thương mình trước đã. Người đúng đến muộn một chút, nhưng sẽ ở lại lâu.",
+      "sign": "Credit: Kenny Phạm",
+      "pause": 0.9
+    }
+  ],
+  "pause": 0.6
 }

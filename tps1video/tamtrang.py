@@ -29,9 +29,9 @@ HEAD_FONT = FONT / "PlayfairDisplay_700Bold.ttf"
 QUOTE_FONT = FONT / "PlayfairDisplay_500Medium_Italic.ttf"
 SUB_FONT = FONT / "BeVietnamPro_400Regular_Italic.ttf"
 GOLD = (247, 211, 28)
-XF = 0.7  # thời gian chuyển cảnh (giây)
+XF = 1.0  # thời gian hoà cảnh (giây)
+LEAD = 0.45  # ảnh mới vào trước câu đọc mới
 VO_T0 = 0.6  # giọng đọc bắt đầu sau khi vào cảnh
-VO_TAIL = 1.2  # khoảng lặng sau câu đọc
 
 
 @lru_cache(maxsize=16)
@@ -66,18 +66,35 @@ class Shot:
 def load(path: Path):
     raw = json.loads(Path(path).read_text(encoding="utf-8"))
     base = Path(path).parent
-    shots, t = [], 0.0
     voice = raw.get("voice")
-    for d in raw["shots"]:
-        s = Shot(d, base, t)
-        if voice:
-            from . import tts
-            a, sr = tts.synth(s.say_text(), voice, float(raw.get("speed", 0.9)))
-            s.vo, s.vo_dur = (a, sr), len(a) / sr
-            s.dur = max(float(d.get("dur", 0)), s.vo_t0 + s.vo_dur + VO_TAIL + XF * 0.5)
-        shots.append(s)
-        t += s.dur - XF
-    total = t + XF
+    shots = [Shot(d, base, 0.0) for d in raw["shots"]]
+    if not voice:
+        t = 0.0
+        for s in shots:
+            s.start = t
+            t += s.dur - XF
+        return raw, base, shots, t + XF
+    # Giọng kể liền mạch: câu sau nối câu trước (ngắt ngắn), ảnh chuyển trước khi câu mới vào
+    from . import tts
+    speed = float(raw.get("speed", 1.0))
+    pause = float(raw.get("pause", 0.45))
+    vt = float(raw.get("vo_start", 0.4))
+    for i, s in enumerate(shots):
+        a, sr = tts.synth(s.say_text(), voice, speed)
+        s.vo, s.vo_dur = (a, sr), len(a) / sr
+        if s.flash:
+            vt += 0.5                      # để cú loá sáng "thở" một nhịp
+        s.vo_abs = vt
+        lead = 0.0 if i == 0 else (0.9 if s.flash else LEAD)
+        s.start = 0.0 if i == 0 else max(0.0, vt - lead)
+        vt += s.vo_dur + float(s.d.get("pause", pause))
+    for i, s in enumerate(shots):
+        s.vo_t0 = s.vo_abs - s.start
+        if i + 1 < len(shots):
+            s.dur = shots[i + 1].start + XF - s.start
+        else:
+            s.dur = max(float(s.d.get("dur", 0)), s.vo_t0 + s.vo_dur + float(raw.get("end_hold", 3.0)))
+    total = shots[-1].start + shots[-1].dur
     return raw, base, shots, total
 
 
@@ -260,7 +277,7 @@ def draw_typed(img: Image.Image, text: str, font_path: Path, size: int, lt: floa
 
 def draw_text(img: Image.Image, shot: Shot, lt: float):
     d = shot.d
-    fade = 1 - clamp((lt - (shot.dur - XF - 0.35)) / 0.45)
+    fade = 1 - clamp((lt - (shot.dur - XF - 0.1)) / 0.5)
     fade *= clamp(lt / 0.2)
     if fade <= 0:
         return
@@ -383,15 +400,23 @@ def render(path: str, out: str | None = None, preview: list[float] | None = None
         pk = np.abs(track).max()
         if pk > 0:
             track *= 0.89 / pk
+        from .sfx import whoosh
+        for s in shots:
+            if s.flash:
+                w_ = whoosh(sr, 1.1) * 0.12
+                i0 = int(max(0, s.start - 0.3) * sr)
+                track[i0:i0 + len(w_)] += w_[: len(track) - i0]
         vo_wav = out.with_suffix(".giong.wav")
         sf.write(vo_wav, track, sr)
     if music and vo_wav:
         mp_ = base / music
-        g = raw.get("music_gain", 0.28)
+        g = raw.get("music_gain", 0.55)
         cmd += ["-ss", str(raw.get("music_start", 0)), "-i", str(mp_), "-i", str(vo_wav),
                 "-filter_complex",
-                f"[1:a]afade=t=in:d=1.2,afade=t=out:st={total - 2.8:.2f}:d=2.8,volume={g}[m];"
-                f"[2:a]volume=1.0[v];[m][v]amix=inputs=2:normalize=0:duration=first[a]",
+                f"[1:a]afade=t=in:d=0.4,afade=t=out:st={total - 3:.2f}:d=3,volume={g}[m];"
+                f"[2:a]aecho=0.85:0.6:45|90:0.18|0.1,volume=1.05,asplit=2[v][sc];"
+                f"[m][sc]sidechaincompress=threshold=0.03:ratio=5:attack=60:release=700:makeup=1[md];"
+                f"[md][v]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]",
                 "-map", "0:v", "-map", "[a]", "-c:a", "aac", "-b:a", "192k", "-t", f"{total:.2f}"]
     elif music:
         mp_ = base / music
