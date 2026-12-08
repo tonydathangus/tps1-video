@@ -8,12 +8,13 @@ from pathlib import Path
 
 import numpy as np
 
-STYLES = ("nguoique", "neon", "vetay", "bantin", "minhhoa")
+STYLES = ("nguoique", "neon", "vetay", "bantin", "minhhoa", "anhthat")
 STYLE_ALIASES = {
     "stickman": "nguoique", "nguoi-que": "nguoique", "người que": "nguoique",
     "neon3d": "neon", "3d": "neon", "3d-neon": "neon",
     "handdrawn": "vetay", "ve-tay": "vetay", "vẽ tay": "vetay",
     "illustration": "minhhoa", "minh-hoa": "minhhoa", "minh hoạ": "minhhoa", "canva": "minhhoa",
+    "photo": "anhthat", "anh-that": "anhthat", "ảnh thật": "anhthat",
     "news": "bantin", "ban-tin": "bantin", "bản tin": "bantin", "data": "bantin",
 }
 RATIOS = {"9:16": (1080, 1920), "16:9": (1920, 1080)}
@@ -183,10 +184,13 @@ def build_timeline(script: Script, synth=None, log=print) -> Script:
         seg[:len(a)] = a[:len(seg)]
         pieces.append(seg)
         t += sc.dur
-    pieces.append(np.zeros(int(OUTRO * sr), np.float32))
+    pieces.append(np.zeros(int(float(script.outro.get("dur", OUTRO)) * sr), np.float32))
     script.audio = np.concatenate(pieces)
     script.sr = sr
     script.total = len(script.audio) / sr
+    if script.raw.get("sfx"):
+        from . import sfx
+        script.audio = sfx.apply(script)
     if script.music:
         script.audio = _mix_music(script, Path(script.music))
     return script

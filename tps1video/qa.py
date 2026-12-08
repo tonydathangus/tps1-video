@@ -21,7 +21,8 @@ BANNED = [
     (r"\b(tốt nhất|số 1 thị trường|hàng đầu Việt Nam|duy nhất)\b", "không dùng so sánh tuyệt đối khi không có nguồn"),
     (r"\b(nhiều chuyên gia cho rằng|nghiên cứu chỉ ra|khoa học chứng minh)\b", "mượn uy tín mơ hồ: nêu nguồn thật hoặc bỏ"),
 ]
-NUM_RE = re.compile(r"\d")
+# số liệu cần nguồn: phần trăm, số có từ 2 chữ số trở lên (đếm "3 điểm" thì không cần)
+NUM_RE = re.compile(r"\d\s?%|\d{2,}|\d[.,]\d")
 MAX_WORDS_SCENE = 45
 
 

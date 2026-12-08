@@ -126,7 +126,7 @@ def draw_chrome(img: Image.Image, ctx: Ctx, t: float, st=None) -> None:
     L = ctx.layout
     st = st or ctx.style
     if ctx.script.raw.get("logo", True):
-        lg = brand.logo(L.logo_h, on_dark=st.dark)
+        lg = brand.logo(int(L.logo_h * getattr(st, "logo_scale", 1.0)), on_dark=st.dark)
         img.paste(lg, L.logo_xy, lg)
     # thanh tiến độ
     d = ImageDraw.Draw(img)
@@ -154,6 +154,8 @@ def draw_source(img: Image.Image, ctx: Ctx, scene) -> None:
 
 
 def draw_outro(img: Image.Image, ctx: Ctx, lt: float) -> None:
+    if ctx.script.outro.get("hotline") or ctx.script.outro.get("web"):
+        return draw_outro_card(img, ctx, lt)
     L = ctx.layout
     d = ImageDraw.Draw(img)
     a = ease_out(prog(lt, 0, 0.5))
@@ -175,6 +177,44 @@ def draw_outro(img: Image.Image, ctx: Ctx, lt: float) -> None:
         if sub:
             brand.draw_text_block(d, (L.w / 2, cy + lg2.height / 2 + 200), sub, "semibold",
                                   36, (220, 250, 230), int(L.w * 0.8))
+
+
+def draw_outro_card(img: Image.Image, ctx: Ctx, lt: float) -> None:
+    """Thẻ cuối nền trắng: logo thật + hotline + website (không lời đọc)."""
+    from .anim import back_out
+    L = ctx.layout
+    o = ctx.script.outro
+    a = ease_out(prog(lt, 0, 0.35))
+    img.paste(Image.blend(img, Image.new("RGB", img.size, brand.WHITE), a))
+    if a < 0.5:
+        return
+    d = ImageDraw.Draw(img)
+    cx = L.w / 2
+    lh = int(L.h * (0.20 if L.portrait else 0.30))
+    b = back_out(prog(lt, 0.15, 0.45))
+    if b > 0.02:
+        lg = brand.logo(max(2, int(lh * b)), on_dark=False)
+        cy = L.h * (0.36 if L.portrait else 0.32)
+        img.paste(lg, (int(cx - lg.width / 2), int(cy - lg.height / 2)), lg)
+    y = L.h * (0.36 if L.portrait else 0.32) + lh / 2 + (90 if L.portrait else 50)
+    hot = o.get("hotline")
+    if hot:
+        c = back_out(prog(lt, 0.5, 0.4))
+        f = brand.font("black", 64 if L.portrait else 52)
+        txt = f"Hotline {hot}"
+        tw = d.textlength(txt, font=f)
+        hw = (tw / 2 + 60) * c
+        if hw > 4:
+            d.rounded_rectangle((cx - hw, y - 56, cx + hw, y + 56), 56, fill=brand.ORANGE)
+        if c > 0.7:
+            d.text((cx, y), txt, font=f, fill=brand.WHITE, anchor="mm")
+        y += 150 if L.portrait else 120
+    web = o.get("web")
+    if web:
+        e = ease_out(prog(lt, 0.8, 0.4))
+        if e > 0:
+            f = brand.font("extrabold", 56 if L.portrait else 46)
+            d.text((cx, y + (1 - e) * 30), web, font=f, fill=brand.GREEN_DARK, anchor="mm")
 
 
 # ---------- khung hình ----------

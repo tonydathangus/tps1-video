@@ -1,4 +1,4 @@
-"""Bốn kiểu video."""
+"""Các kiểu video."""
 from __future__ import annotations
 
 
@@ -18,7 +18,10 @@ def get_style(name: str):
     if name == "minhhoa":
         from .minhhoa import MinhHoa
         return MinhHoa()
+    if name == "anhthat":
+        from .anhthat import AnhThat
+        return AnhThat()
     raise ValueError(f"Không có kiểu '{name}'")
 
 
-ALL = ("nguoique", "neon", "vetay", "bantin", "minhhoa")
+ALL = ("nguoique", "neon", "vetay", "bantin", "minhhoa", "anhthat")
