@@ -125,8 +125,9 @@ def draw_caption(img: Image.Image, ctx: Ctx, t: float) -> None:
 def draw_chrome(img: Image.Image, ctx: Ctx, t: float, st=None) -> None:
     L = ctx.layout
     st = st or ctx.style
-    lg = brand.logo(L.logo_h, on_dark=st.dark)
-    img.paste(lg, L.logo_xy, lg)
+    if ctx.script.raw.get("logo", True):
+        lg = brand.logo(L.logo_h, on_dark=st.dark)
+        img.paste(lg, L.logo_xy, lg)
     # thanh tiến độ
     d = ImageDraw.Draw(img)
     total = ctx.script.total
@@ -160,6 +161,8 @@ def draw_outro(img: Image.Image, ctx: Ctx, lt: float) -> None:
     img.paste(Image.blend(img, bg, a))
     d = ImageDraw.Draw(img)
     lg = brand.logo(int(L.h * (0.09 if L.portrait else 0.16)), on_dark=True)
+    if not ctx.script.raw.get("logo", True):
+        lg = Image.new("RGBA", (1, 1), (0, 0, 0, 0))
     s = 0.85 + 0.15 * ease_out(prog(lt, 0.2, 0.5))
     lg2 = lg.resize((max(1, int(lg.width * s)), max(1, int(lg.height * s))))
     cy = L.h * (0.42 if L.portrait else 0.38)
