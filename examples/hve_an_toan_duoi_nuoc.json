@@ -1,0 +1,99 @@
+{
+  "title": "HVE Reel 01 — 5 kỹ năng an toàn dưới nước cho trẻ",
+  "voice": "Mỹ Duyên",
+  "speed": 1.15,
+  "gap": 0.35,
+  "vo_start": 0.35,
+  "tail": 0.8,
+  "end_card_after": 2.7,
+  "end_card_min": 3.2,
+  "music_gain": 0.3,
+  "logo": "assets/hve/logo.png",
+  "logo_text": "Huy Võ Education",
+  "characters": {
+    "na_ref": "assets/hve/na_ref.png",
+    "na_point": "assets/hve/na_point.png",
+    "na_star": "assets/hve/na_star.png",
+    "teacher": "assets/hve/teacher.png",
+    "teacher_wave": "assets/hve/teacher_wave.png"
+  },
+  "backgrounds": {
+    "side": {
+      "image": "assets/hve/pool_side.jpg",
+      "scale": 1.2,
+      "ox": -720,
+      "oy": 0,
+      "anchor": 1340
+    },
+    "side_wide": {
+      "image": "assets/hve/pool_side.jpg",
+      "scale": 1.2,
+      "ox": -60,
+      "oy": 0,
+      "anchor": 1340
+    },
+    "close": {
+      "image": "assets/hve/pool_side.jpg",
+      "scale": 1.6,
+      "ox": -560,
+      "oy": -620,
+      "anchor": 1180
+    },
+    "top": {
+      "image": "assets/hve/pool_top.jpg",
+      "scale": 0.71,
+      "ox": -5,
+      "oy": -5,
+      "anchor": 960
+    }
+  },
+  "scenes": [
+    {
+      "kind": "hook",
+      "bg": "side_wide",
+      "big": "TRẺ HỌC BƠI,\nHỌC GÌ TRƯỚC TIÊN?",
+      "vo": "Nhiều ba mẹ hỏi con học bơi bao lâu thì bơi nhanh. Nhưng trước tốc độ, trẻ cần nắm vững năm kỹ năng an toàn dưới nước."
+    },
+    {
+      "kind": "ladder",
+      "bg": "side",
+      "step": 1,
+      "title": "GIỮ BÌNH TĨNH\nKHI XUỐNG NƯỚC",
+      "vo": "Kỹ năng thứ nhất là giữ bình tĩnh khi xuống nước, vì hoảng sợ khiến trẻ uống nước và mất sức rất nhanh."
+    },
+    {
+      "kind": "floating",
+      "bg": "top",
+      "step": 2,
+      "title": "NỔI VÀ GIỮ\nTHĂNG BẰNG",
+      "vo": "Kỹ năng thứ hai là nổi và giữ thăng bằng, để con tự giữ mình trên mặt nước trong lúc chờ người lớn hỗ trợ."
+    },
+    {
+      "kind": "breathing",
+      "bg": "close",
+      "step": 3,
+      "title": "THỞ ĐÚNG NHỊP",
+      "vo": "Kỹ năng thứ ba là thở đúng nhịp: thổi ra dưới nước, hít vào khi ngẩng mặt, đều đặn như một bản nhạc."
+    },
+    {
+      "kind": "deep",
+      "bg": "side_wide",
+      "step": 4,
+      "title": "NHẬN BIẾT\nKHU VỰC NGUY HIỂM",
+      "vo": "Kỹ năng thứ tư là nhận biết khu vực nguy hiểm, để con tránh xa vùng nước sâu và nơi không có người giám sát."
+    },
+    {
+      "kind": "rescue",
+      "bg": "side_wide",
+      "step": 5,
+      "title": "KÊU CỨU — KHÔNG TỰ Ý\nNHẢY XUỐNG CỨU BẠN",
+      "vo": "Và kỹ năng thứ năm rất quan trọng: khi bạn gặp nạn, con kêu cứu thật to và tìm người lớn, không tự ý nhảy xuống cứu bạn.",
+      "title_size": 52
+    },
+    {
+      "kind": "goodbye",
+      "bg": "side",
+      "vo": "Năm kỹ năng nhỏ tạo nên sự an toàn lớn. Huy Võ Education đồng hành cùng ba mẹ trên hành trình cho con học bơi an toàn."
+    }
+  ]
+}
