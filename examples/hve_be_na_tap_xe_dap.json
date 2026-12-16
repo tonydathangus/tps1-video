@@ -1,0 +1,55 @@
+{
+  "title": "HVE Reel 03 — Bé Na tập xe đạp",
+  "logo": "assets/hve/logo.png",
+  "logo_text": "Huy Võ Education",
+  "music_gain": 0.34,
+  "end_card": 55.0,
+  "total": 58.6,
+  "music_switch": 32.2,
+  "voices": {
+    "na": {"voice": "Thục Đoan", "speed": 1.0, "pitch": 1.26, "name": "Na", "color": [232, 74, 95]},
+    "me": {"voice": "Mỹ Duyên", "speed": 0.98, "pitch": 1.0, "name": "Mẹ", "color": [52, 150, 84]},
+    "bi": {"voice": "Thùy Dung", "speed": 1.05, "pitch": 1.12, "name": "Bi", "color": [240, 132, 30]}
+  },
+  "lines": [
+    {"who": "bi", "text": "Na ơi, tớ bỏ bánh phụ rồi nè!", "tempo": 0.95, "at": 1.7},
+    {"who": "na", "text": "Mình cũng muốn đi như bạn…", "tempo": 0.78, "at": 5.3},
+    {"who": "na", "text": "Mẹ ơi, hôm nay con bỏ bánh phụ nha mẹ.", "tempo": 0.92, "at": 8.9},
+    {"who": "me", "text": "Ừ, mẹ đi ngay sau lưng con đây.", "tempo": 0.97, "at": 12.0},
+    {"who": "na", "text": "Con sợ ngã lắm mẹ ơi…", "tempo": 0.8, "at": 22.2},
+    {"who": "me", "text": "Sợ là bình thường mà con. Mình thử lại, chậm thôi.", "tempo": 0.95, "at": 24.2},
+    {"who": "na", "text": "Mẹ giữ chặt nha, mẹ đừng buông!", "tempo": 0.9, "at": 28.9},
+    {"who": "na", "text": "Ủa… con tự đi được rồi nè mẹ!", "tempo": 0.92, "at": 36.5},
+    {"who": "me", "text": "Thấy chưa, con làm được mà.", "tempo": 0.97, "at": 44.6},
+    {"who": "na", "text": "Mai con dạy lại cho em ở nhà luôn!", "tempo": 0.92, "at": 47.6},
+    {"who": "na", "text": "Hì hì!", "tempo": 1.0, "at": 50.0, "sub": "na+bi"},
+    {"who": "bi", "text": "Hì hì!", "tempo": 1.0, "at": 50.3, "sub": false}
+  ],
+  "scenes": [
+    {"kind": "bi_pass", "start": 0.0},
+    {"kind": "ask_mom", "start": 8.4},
+    {"kind": "wheels_off", "start": 15.0},
+    {"kind": "try_ride", "start": 18.0},
+    {"kind": "comfort", "start": 21.5},
+    {"kind": "ride_with_mom", "start": 28.4},
+    {"kind": "look_back", "start": 35.9},
+    {"kind": "reunion", "start": 42.0},
+    {"kind": "sunset", "start": 52.4}
+  ],
+  "cover_t": 38.4,
+  "characters": {
+    "na_stand": "assets/hve/bike/na_stand.png",
+    "na_sad": "assets/hve/bike/na_sad.png",
+    "na_cheer": "assets/hve/bike/na_cheer.png",
+    "na_ride": "assets/hve/bike/na_ride.png",
+    "na_ride_look": "assets/hve/bike/na_ride_look.png",
+    "bi_ride": "assets/hve/bike/bi_ride.png",
+    "me_stand": "assets/hve/bike/me_stand.png",
+    "me_wave": "assets/hve/bike/me_wave.png",
+    "me_run": "assets/hve/bike/me_run.png",
+    "me_crouch": "assets/hve/bike/me_crouch.png",
+    "bike": "assets/hve/bike/bike.png"
+  },
+  "park": "assets/hve/bike/park.jpg",
+  "panorama": "assets/hve/bike/park_wide.jpg"
+}
