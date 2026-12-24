@@ -1,0 +1,52 @@
+{
+  "title": "HVE — Món quà Giáng sinh của bé Na",
+  "logo": "assets/hve/logo.png",
+  "logo_text": "Huy Võ Education",
+  "music_gain": 0.36,
+  "music_switch": 30.3,
+  "end_card": 49.2,
+  "total": 52.8,
+  "cover_t": 44.4,
+  "voices": {
+    "na": {"voice": "Thục Đoan", "speed": 1.0, "pitch": 1.26, "name": "Na", "color": [232, 74, 95]},
+    "me": {"voice": "Mỹ Duyên", "speed": 0.98, "pitch": 1.0, "name": "Mẹ", "color": [52, 150, 84]},
+    "bi": {"voice": "Thùy Dung", "speed": 1.05, "pitch": 1.12, "name": "Bi", "color": [240, 132, 30]}
+  },
+  "lines": [
+    {"who": "na", "text": "Giáng sinh rồi… mình tặng mẹ gì ta?", "tempo": 0.85, "at": 1.0},
+    {"who": "na", "text": "A! Mình tự làm thiệp tặng mẹ!", "tempo": 0.92, "at": 4.5},
+    {"who": "bi", "text": "Na ơi, bạn đang làm gì vậy?", "tempo": 0.95, "at": 11.0},
+    {"who": "na", "text": "Suỵt! Thiệp tặng mẹ đó, bí mật nha.", "tempo": 0.88, "at": 12.7},
+    {"who": "bi", "text": "Vậy tớ phụ bạn dán ngôi sao nè!", "tempo": 0.95, "at": 15.8},
+    {"who": "me", "text": "Hai đứa ơi, mẹ về rồi nè!", "tempo": 0.97, "at": 21.8},
+    {"who": "na", "text": "Mẹ ơi, mẹ nhắm mắt lại đi!", "tempo": 0.92, "at": 24.8},
+    {"who": "na", "text": "Giáng sinh vui vẻ! Con tự làm tặng mẹ đó.", "tempo": 0.9, "at": 30.6},
+    {"who": "me", "text": "Trời ơi, đẹp quá! Cảm ơn con gái của mẹ.", "tempo": 0.95, "at": 34.0},
+    {"who": "me", "text": "Mẹ thương con nhiều lắm.", "tempo": 0.93, "at": 39.0},
+    {"who": "na", "text": "Giáng sinh vui vẻ!", "tempo": 0.95, "at": 44.0, "sub": "na+bi+me", "gain": 0.8},
+    {"who": "bi", "text": "Giáng sinh vui vẻ!", "tempo": 0.95, "at": 44.05, "sub": false, "gain": 0.7},
+    {"who": "me", "text": "Giáng sinh vui vẻ!", "tempo": 0.97, "at": 44.1, "sub": false, "gain": 0.7}
+  ],
+  "scenes": [
+    {"kind": "think", "start": 0.0},
+    {"kind": "craft", "start": 7.4},
+    {"kind": "card", "start": 17.6},
+    {"kind": "mom_home", "start": 21.2},
+    {"kind": "reveal", "start": 29.6},
+    {"kind": "hug", "start": 38.0},
+    {"kind": "finale", "start": 41.6}
+  ],
+  "characters": {
+    "na_think": "assets/hve/xmas/na_think.png",
+    "na_craft": "assets/hve/xmas/na_craft.png",
+    "na_card": "assets/hve/xmas/na_card.png",
+    "na_hide": "assets/hve/xmas/na_hide.png",
+    "bi_gift": "assets/hve/xmas/bi_gift.png",
+    "me_stand": "assets/hve/bike/me_stand.png",
+    "me_wave": "assets/hve/bike/me_wave.png",
+    "me_cover": "assets/hve/xmas/me_cover.png",
+    "me_touched": "assets/hve/xmas/me_touched.png",
+    "me_hug": "assets/hve/xmas/me_hug.png"
+  },
+  "room": "assets/hve/xmas/living_room.jpg"
+}
