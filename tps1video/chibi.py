@@ -80,24 +80,34 @@ def bg_frame(key: str, z: float) -> np.ndarray:
 
 @lru_cache(maxsize=1)
 def corner_logo() -> Image.Image:
+    """Logo HVE (đã tách nền) + dòng chữ, đặt thẳng lên hình: không khung nền,
+    chỉ viền trắng mảnh kiểu sticker và bóng mờ để nổi trên mọi nền."""
     logo = Image.open(G["base"] / G["logo"]).convert("RGBA")
-    lh = 104
+    lh = 112
     logo = logo.resize((round(logo.width * lh / logo.height), lh), Image.LANCZOS)
-    f = _font(FONT_XB, 25)
+    f = _font(FONT_XB, 27)
     text = G.get("logo_text", "Huy Võ Education")
     tw = f.getbbox(text)[2]
-    cw, ch = max(tw, logo.width) + 36, lh + 54
-    card = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
-    d = ImageDraw.Draw(card)
-    d.rounded_rectangle((0, 0, cw - 1, ch - 1), 22, fill=(255, 255, 255, 235))
-    card.alpha_composite(logo, ((cw - logo.width) // 2, 10))
-    d.text((cw // 2, lh + 14), text, font=f, fill=BLUE, anchor="mt")
-    sh = Image.new("RGBA", (cw + 40, ch + 40), (0, 0, 0, 0))
-    sd = ImageDraw.Draw(sh)
-    sd.rounded_rectangle((20, 24, cw + 20, ch + 24), 22, fill=(10, 30, 60, 70))
-    sh = sh.filter(ImageFilter.GaussianBlur(8))
-    sh.alpha_composite(card, (20, 20))
-    return sh
+    pad = 24
+    cw, ch = max(tw, logo.width) + 2 * pad, lh + 52 + 2 * pad
+    art = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+    art.alpha_composite(logo, ((cw - logo.width) // 2, pad))
+    d = ImageDraw.Draw(art)
+    d.text((cw // 2, pad + lh + 8), text, font=f, fill=BLUE, anchor="mt",
+           stroke_width=5, stroke_fill=(255, 255, 255))
+    # viền trắng quanh hình logo (giãn kênh alpha)
+    a = art.getchannel("A")
+    ring = a.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(1))
+    edge = Image.new("RGBA", art.size, (255, 255, 255, 0))
+    edge.putalpha(ring)
+    # bóng mờ phía dưới
+    sh = Image.new("RGBA", art.size, (10, 30, 60, 0))
+    sh.putalpha(ring.point(lambda v: v * 0.45).filter(ImageFilter.GaussianBlur(7)))
+    out = Image.new("RGBA", art.size, (0, 0, 0, 0))
+    out.alpha_composite(sh, (0, 4))
+    out.alpha_composite(edge)
+    out.alpha_composite(art)
+    return out
 
 
 # ---------------- tiện ích vẽ ----------------
