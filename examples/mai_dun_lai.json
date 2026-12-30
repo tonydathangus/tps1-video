@@ -1,0 +1,249 @@
+{
+ "title": "Mai đun lại",
+ "style": "dienanh",
+ "ratio": "16:9",
+ "voice": "Thiện Minh",
+ "speed": 1.0,
+ "music": "../assets/dienanh/nhac_nen.mp3",
+ "sources": [
+  {
+   "id": "dz",
+   "name": "USDA FSIS – Danger Zone (40°F – 140°F)",
+   "url": "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/danger-zone-40f-140f"
+  },
+  {
+   "id": "lo",
+   "name": "USDA FSIS – Leftovers and Food Safety",
+   "url": "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety"
+  },
+  {
+   "id": "kc",
+   "name": "USDA FSIS – Kitchen Companion",
+   "url": "https://www.fsis.usda.gov/sites/default/files/media_file/2020-12/Kitchen-Companion.pdf"
+  }
+ ],
+ "scenes": [
+  {
+   "text": "Ba giờ mười bốn phút sáng. Trong một căn bếp ở Biên Hòa, nồi thịt kho vẫn nằm trên bếp.",
+   "visual": {
+    "anh": "noi",
+    "tag": "Biên Hòa · 03:14"
+   }
+  },
+  {
+   "text": "Không ai nghe thấy gì. Nhưng trong nồi, một con vi khuẩn đã thành hai, thành bốn, rồi thành hơn hai trăm sáu mươi nghìn.",
+   "source": "dz",
+   "visual": {
+    "loai": "dem",
+    "nhan": "Từ một con vi khuẩn",
+    "tu": 1,
+    "den": 262144,
+    "gap_doi": true,
+    "dong_ho": [
+     1274,
+     1634
+    ],
+    "phu": "mô phỏng: cứ 20 phút nhân đôi một lần"
+   }
+  },
+  {
+   "text": "Và chúng vẫn chưa dừng lại.",
+   "visual": {
+    "anh": "vi_khuan",
+    "hold": 0.8
+   }
+  },
+  {
+   "text": "Đây là một câu chuyện giả tưởng. Nhưng nồi thịt để quên qua đêm thì nhiều nhà từng có.",
+   "visual": {
+    "loai": "ten_phim",
+    "title": "Mai đun lại",
+    "subtitle": "Chuyện giả tưởng về một nồi thịt kho",
+    "anh": "noi",
+    "hold": 0.8
+   }
+  },
+  {
+   "text": "",
+   "visual": {
+    "loai": "chuong",
+    "so": 1,
+    "title": "Một câu nói quen",
+    "anh": "noi",
+    "hold": 2.3
+   }
+  },
+  {
+   "text": "Tối hôm trước, chị Lan vừa dọn xong mâm giỗ. Nồi thịt còn hơn nửa, mà tủ lạnh thì chật.",
+   "visual": {
+    "anh": "noi",
+    "zoom": "ra",
+    "tag": "Sáu tiếng trước"
+   }
+  },
+  {
+   "text": "Chị viết lại một dòng rồi đi ngủ. “Mai đun lại là ăn được.”",
+   "visual": {
+    "loai": "o_lenh",
+    "title": "giấy dán tủ lạnh",
+    "nhan": "Nhắn cả nhà:",
+    "go": "Mai đun lại là ăn được.",
+    "hold": 0.6
+   }
+  },
+  {
+   "text": "",
+   "visual": {
+    "loai": "chuong",
+    "so": 2,
+    "title": "Hai mươi phút",
+    "anh": "vi_khuan",
+    "hold": 2.3
+   }
+  },
+  {
+   "text": "Nồi thịt nguội dần. Xuống dưới 60 độ C, nó rơi vào khoảng nhiệt mà vi khuẩn sinh sôi nhanh nhất.",
+   "source": "dz",
+   "visual": {
+    "anh": "vi_khuan",
+    "tag": "Trong nồi",
+    "lop_chu": "4°C – 60°C"
+   }
+  },
+  {
+   "text": "Gặp điều kiện thuận lợi, số vi khuẩn có thể tăng gấp đôi chỉ trong 20 phút. Một thành hai, hai thành bốn, bốn thành tám.",
+   "source": "dz",
+   "visual": {
+    "loai": "cay",
+    "the_he": 7,
+    "nhan": "Số vi khuẩn",
+    "phu": "20 phút / lần nhân đôi"
+   }
+  },
+  {
+   "text": "Còn nồi thịt thì trông vẫn ngon như lúc tối. Không có gì báo cho chị Lan biết cả.",
+   "visual": {
+    "anh": "dam_dong"
+   }
+  },
+  {
+   "text": "",
+   "visual": {
+    "loai": "chuong",
+    "so": 3,
+    "title": "Lửa không cứu được",
+    "anh": "dam_dong",
+    "hold": 2.3
+   }
+  },
+  {
+   "text": "Sáng ra, chị Lan bật bếp, đun sôi thật kỹ. Nước sôi diệt được nhiều vi khuẩn.",
+   "visual": {
+    "anh": "noi",
+    "tag": "Sáng hôm sau"
+   }
+  },
+  {
+   "text": "Nhưng theo Bộ Nông nghiệp Mỹ, có loại độc tố do vi khuẩn sinh ra chịu được nhiệt, nấu chín cũng không phá được. Đồ ăn dễ hỏng để ngoài quá 2 tiếng thì nên bỏ.",
+   "source": "kc",
+   "visual": {
+    "loai": "the_nguon",
+    "ma": "USDA · FSIS",
+    "ten": "Kitchen Companion: Your Safe Food Handbook",
+    "tac_gia": "Bộ Nông nghiệp Mỹ",
+    "trich": "Đồ ăn dễ hỏng để ngoài tủ lạnh quá 2 giờ thì bỏ.",
+    "chu": [
+     {
+      "text": "Vi khuẩn chết"
+     },
+     {
+      "text": "Độc tố ở lại",
+      "mau": "do"
+     },
+     {
+      "text": "Quá 2 giờ thì bỏ",
+      "mau": "cam"
+     }
+    ],
+    "anh": "dam_dong",
+    "toi": 0.15
+   }
+  },
+  {
+   "text": "Hôm nào trời nóng trên 32 độ C thì chỉ còn 1 tiếng thôi.",
+   "source": "dz",
+   "visual": {
+    "anh": "dam_dong",
+    "zoom": "ra",
+    "lop_chu": "Trên 32°C: 1 giờ"
+   }
+  },
+  {
+   "text": "",
+   "visual": {
+    "loai": "chuong",
+    "so": 4,
+    "title": "Viết lại câu ấy",
+    "anh": "tu_lanh",
+    "hold": 2.3
+   }
+  },
+  {
+   "text": "Cũng nồi thịt ấy, giá mà tối qua chị Lan chia ra mấy hộp nông, rồi cất tủ lạnh trong vòng 2 tiếng.",
+   "source": "lo",
+   "visual": {
+    "anh": "tu_lanh",
+    "lop_chu": "Hộp nông · trong 2 giờ"
+   }
+  },
+  {
+   "text": "Ngăn mát để 4 độ C trở xuống, ăn trong 3 đến 4 ngày. Lúc hâm thì đun nóng tới 74 độ C, món nước thì đun cho sôi bùng lên.",
+   "source": "lo",
+   "visual": {
+    "anh": "tu_lanh",
+    "lop_chu": "≤ 4°C · 3–4 ngày · hâm 74°C"
+   }
+  },
+  {
+   "text": "Ba giờ mười bốn phút sáng. Đêm nay, trên bếp không còn nồi nào.",
+   "visual": {
+    "anh": "tu_lanh",
+    "tag": "Biên Hòa · 03:14",
+    "hold": 0.6
+   }
+  },
+  {
+   "text": "Tờ giấy trên tủ lạnh vẫn còn đó. Tối nay, anh chị sẽ viết gì?",
+   "visual": {
+    "loai": "o_lenh",
+    "title": "giấy dán tủ lạnh",
+    "nhan": "Nhắn cả nhà:",
+    "go": "Thịt kho ở ngăn mát.",
+    "truong": [
+     "Nấu xong lúc:",
+     "Cất tủ trước:"
+    ],
+    "hold": 1.8
+   }
+  },
+  {
+   "text": "",
+   "visual": {
+    "loai": "credits",
+    "title": "Mai đun lại",
+    "dong": [
+     "Chuyện giả tưởng. Nhân vật và tình huống là hư cấu, con số nhân đôi là mô phỏng.",
+     "# Nguồn kiến thức",
+     "USDA FSIS: Danger Zone (40°F – 140°F); Leftovers and Food Safety",
+     "USDA FSIS: Kitchen Companion – Your Safe Food Handbook",
+     "# Thực hiện",
+     "Giọng đọc tổng hợp VieNeu-TTS. Cảnh 3D dựng bằng Blender. Nhạc nền tự tổng hợp."
+    ],
+    "hold": 5
+   }
+  }
+ ],
+ "outro": {
+  "cta": "Theo dõi Thực Phẩm Số Một để bữa cơm nhà mình yên tâm hơn."
+ }
+}

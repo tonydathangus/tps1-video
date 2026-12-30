@@ -211,15 +211,18 @@ def render_frame(ctx: Ctx, t: float) -> Image.Image:
     if sc is not None:
         lt = t - sc.start
         img = paint_scene(ctx, sc, lt, t)
-        if lt < TRANS and sc.index > 0:
+        if lt < TRANS and sc.index > 0 and not hasattr(ctx.style, "finish"):
             prev = script.scenes[sc.index - 1]
             pimg = paint_scene(ctx, prev, prev.dur, t)
             img = Image.blend(pimg, img, ease_out(lt / TRANS))
-        draw_source(img, ctx, sc)
+        if not hasattr(ctx.style, "finish"):
+            draw_source(img, ctx, sc)
     elif t < (script.scenes[0].start if script.scenes else 0):
         img = paint_scene(ctx, script.scenes[0], 0, t)
     else:
         img = paint_scene(ctx, last, last.dur, t)
+    if hasattr(ctx.style, "finish"):  # kiểu tự lo phụ đề, logo, chuyển cảnh, thẻ kết
+        return ctx.style.finish(img, ctx, sc, t, end_t)
     draw_caption(img, ctx, t)
     draw_chrome(img, ctx, t)
     if t >= end_t:
@@ -282,7 +285,7 @@ def render(script: Script, out: Path, log=print, preview_frames: Path | None = N
     if preview_frames:
         preview_frames.mkdir(parents=True, exist_ok=True)
         for sc in script.scenes:
-            sample_at.add(int((sc.start + min(sc.dur * 0.7, sc.audio_dur + 0.2)) * FPS))
+            sample_at.add(int((sc.start + (min(sc.dur * 0.7, sc.audio_dur + 0.2) if sc.audio_dur else sc.dur * 0.7)) * FPS))
         sample_at.add(n - int(FPS * 1.0))
     try:
         if workers > 1:

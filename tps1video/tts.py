@@ -22,7 +22,11 @@ def _get_engine():
         _materialize_hf_cache()
         from vieneu import Vieneu  # nhập muộn: chỉ cần khi thật sự đọc
 
-        _engine = Vieneu()
+        try:
+            _engine = Vieneu()
+        except Exception:  # lần đầu: mô hình vừa tải xong vẫn là symlink → thay file thật rồi thử lại
+            _materialize_hf_cache()
+            _engine = Vieneu()
     return _engine
 
 

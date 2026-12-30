@@ -25,6 +25,7 @@ FONT_FILES = {
     "bold": "Inter-Bold.otf",
     "extrabold": "Inter-ExtraBold.otf",
     "black": "InterDisplay-Black.otf",
+    "anton": "Anton-Regular.ttf",
 }
 
 

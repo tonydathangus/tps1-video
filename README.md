@@ -2,7 +2,7 @@
 
 Ứng dụng dựng video giải thích tự động cho **Thực Phẩm Số Một (TPS1)**: viết kịch bản JSON → giọng đọc tiếng Việt (VieNeu-TTS, miễn phí, chạy CPU) → hình động + phụ đề → MP4 dọc 9:16 hoặc ngang 16:9.
 
-## Bốn kiểu video
+## Năm kiểu video
 
 | Kiểu | `style` | Hợp với |
 |---|---|---|
@@ -10,8 +10,9 @@
 | 3D Neon | `neon` | cơ chế khoa học, "vì sao", cơ thể, phân tử |
 | Vẽ tay | `vetay` | hướng dẫn từng bước, quy trình |
 | Bản tin | `bantin` | số liệu, thống kê, so sánh |
+| Điện ảnh | `dienanh` | phim giả tưởng 2–6 phút, có nhân vật và chương hồi |
 
-Một video có thể trộn kiểu: thêm `"style"` vào từng cảnh.
+Một video có thể trộn kiểu: thêm `"style"` vào từng cảnh. Riêng Điện ảnh dùng cho cả video, không trộn.
 
 ## Cài đặt
 
@@ -88,11 +89,18 @@ Một mô hình: `model`, `color`, `label`, `spin`, `scale`, `pulse`, `yaw`, `ti
 
 Thêm `note` để ghi chú nhỏ dưới thẻ.
 
+### Điện ảnh (`dienanh`)
+Mỗi cảnh có `loai`: `anh`, `ten_phim`, `chuong`, `o_lenh`, `dem`, `cay`, `cham`, `the_nguon`, `credits`. Bảng khoá đầy đủ và công thức kể chuyện: `skill/tps1-phim-gia-tuong/SKILL.md`. Mẫu: `examples/mai_dun_lai.json`.
+- Ảnh nền đặt trong `assets/dienanh/`. Dựng cảnh 3D bằng Blender: `pip install bpy`, rồi `python tools/canh3d.py noi --nhap`.
+- Nhạc nền tự tổng hợp: `python tools/nhac_nen.py`.
+
 ## Logo
 
 Đặt logo thật vào `assets/logo.png` (và `assets/logo-dark.png` cho nền tối) là máy tự dùng. Chưa có file thì máy vẽ logo chữ "TPS①" thay thế.
 
 ## Skill cho Claude
+
+`skill/tps1-phim-gia-tuong/SKILL.md`: lên kế hoạch và dựng phim giả tưởng có chương hồi.
 
 `skill/tps1-video/SKILL.md`: quy trình để Claude tự chọn kiểu, viết lời theo giọng TPS1, kiểm nguồn số liệu, soát, dựng và xem lại khung hình.
 
@@ -106,9 +114,10 @@ tps1video/
   render.py     vẽ khung, ffmpeg, dựng song song, canh treo
   qa.py         soát kịch bản, kiểm tra video, ảnh tổng quan
   brand.py      màu, phông Inter, logo
-  styles/       nguoique, neon, vetay, bantin
+  styles/       nguoique, neon, vetay, bantin, dienanh
   props.py      đồ vật cho Người que
   meshes.py     mô hình 3D cho Neon
   sketches.py   hình nét cho Vẽ tay
+tools/          cảnh 3D Blender, nhạc nền
 examples/       kịch bản mẫu
 ```

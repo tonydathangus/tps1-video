@@ -16,7 +16,7 @@ def main(argv=None) -> int:
     ap.add_argument("script", nargs="?", help="file kịch bản .json")
     ap.add_argument("-o", "--out", help="file MP4 đầu ra (mặc định: out/<tên kịch bản>_<tỉ lệ>.mp4)")
     ap.add_argument("--ratio", choices=["9:16", "16:9", "ca-hai"], help="tỉ lệ khung; 'ca-hai' xuất cả hai")
-    ap.add_argument("--style", help="ép kiểu video: nguoique | neon | vetay | bantin")
+    ap.add_argument("--style", help="ép kiểu video: nguoique | neon | vetay | bantin | dienanh")
     ap.add_argument("--soat", action="store_true", help="chỉ soát kịch bản + xuất vài khung tĩnh, không dựng video")
     ap.add_argument("--khong-kiem-tra", action="store_true", help="bỏ qua lỗi soát kịch bản (không khuyến khích)")
     ap.add_argument("--giong", action="store_true", help="liệt kê các giọng đọc")
@@ -72,7 +72,7 @@ def run_one(a, ratio) -> int:
         d.mkdir(parents=True)
         frames = []
         for sc in script.scenes:
-            t = sc.start + min(sc.dur * 0.75, sc.audio_dur + 0.1)
+            t = sc.start + (min(sc.dur * 0.75, sc.audio_dur + 0.1) if sc.audio_dur else sc.dur * 0.75)
             frames.append(render.still(script, t, d / f"canh_{sc.index + 1:02d}.jpg"))
         sheet = qa.contact_sheet(frames, d / "tong_quan.jpg")
         print(f"🖼  Khung soát: {d}  (tổng quan: {sheet})")

@@ -8,12 +8,13 @@ from pathlib import Path
 
 import numpy as np
 
-STYLES = ("nguoique", "neon", "vetay", "bantin")
+STYLES = ("nguoique", "neon", "vetay", "bantin", "dienanh")
 STYLE_ALIASES = {
     "stickman": "nguoique", "nguoi-que": "nguoique", "người que": "nguoique",
     "neon3d": "neon", "3d": "neon", "3d-neon": "neon",
     "handdrawn": "vetay", "ve-tay": "vetay", "vẽ tay": "vetay",
     "news": "bantin", "ban-tin": "bantin", "bản tin": "bantin", "data": "bantin",
+    "dien-anh": "dienanh", "điện ảnh": "dienanh", "cinematic": "dienanh",
 }
 RATIOS = {"9:16": (1080, 1920), "16:9": (1920, 1080)}
 
@@ -138,8 +139,13 @@ def _weight(chunk: str) -> float:
     return max(w, 1.0)
 
 
-def make_cues(text: str, start: float, audio_dur: float) -> list[Cue]:
-    chunks = split_cues(text)
+def split_sentences(text: str) -> list[str]:
+    """Phụ đề kiểu phim: mỗi cụm là trọn một câu."""
+    return [s for s in re.split(r"(?<=[.!?…”])\s+", text.strip()) if s]
+
+
+def make_cues(text: str, start: float, audio_dur: float, ca_cau: bool = False) -> list[Cue]:
+    chunks = split_sentences(text) if ca_cau else split_cues(text)
     if not chunks:
         return []
     weights = [_weight(c) for c in chunks]
@@ -176,7 +182,7 @@ def build_timeline(script: Script, synth=None, log=print) -> Script:
         hold = float(sc.visual.get("hold", 0))
         sc.dur = max(MIN_SCENE, sc.audio_dur + GAP + hold)
         sc.start = t
-        sc.cues = make_cues(sc.text, t, sc.audio_dur) if sc.text else []
+        sc.cues = make_cues(sc.text, t, sc.audio_dur, script.style == "dienanh") if sc.text else []
         seg = np.zeros(int(round(sc.dur * sr)), np.float32)
         seg[:len(a)] = a[:len(seg)]
         pieces.append(seg)
@@ -188,6 +194,13 @@ def build_timeline(script: Script, synth=None, log=print) -> Script:
     if script.music:
         script.audio = _mix_music(script, Path(script.music))
     return script
+
+
+def _moving_avg(x: np.ndarray, k: int) -> np.ndarray:
+    """Trung bình trượt, bằng np.convolve(x, ones(k)/k, "same") nhưng tính tuyến tính."""
+    c = np.concatenate([[0.0], np.cumsum(x, dtype=np.float64)])
+    i = np.arange(len(x)) + (k - 1) // 2 + 1
+    return (c[np.clip(i, 0, len(x))] - c[np.clip(i - k, 0, len(x))]) / k
 
 
 def _mix_music(script: Script, path: Path) -> np.ndarray:
@@ -203,7 +216,7 @@ def _mix_music(script: Script, path: Path) -> np.ndarray:
     m = m[:n] * 0.1
     env = np.abs(script.audio)
     k = int(0.3 * script.sr)
-    env = np.convolve(env, np.ones(k) / k, mode="same")
+    env = _moving_avg(env, k)
     duck = 1.0 - 0.6 * np.clip(env / 0.02, 0, 1)
     fade = np.ones(n, np.float32)
     f = int(1.5 * script.sr)

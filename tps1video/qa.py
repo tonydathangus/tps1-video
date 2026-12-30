@@ -59,7 +59,7 @@ def check_script(script: Script) -> Report:
         txt = plain(sc.text)
         words = len(txt.split())
         words_total += words
-        if not txt and not sc.visual.get("title_card"):
+        if not txt and not sc.visual.get("title_card") and sc.visual.get("loai") not in ("chuong", "credits"):
             r.warnings.append(f"{tag}: không có lời đọc")
         if words > MAX_WORDS_SCENE:
             r.warnings.append(f"{tag}: lời đọc dài ({words} tiếng) – nên tách cảnh (tối đa ~{MAX_WORDS_SCENE})")
@@ -78,6 +78,8 @@ def check_script(script: Script) -> Report:
             r.errors.append(f"{tag}: có số liệu nhưng chưa ghi nguồn (thêm \"source\")")
         if sc.source and sc.source not in script.sources:
             r.errors.append(f"{tag}: nguồn '{sc.source}' chưa khai báo trong \"sources\"")
+        if sc.style != script.style and "dienanh" in (sc.style, script.style):
+            r.errors.append(f"{tag}: kiểu Điện ảnh dùng cho cả video, không trộn với kiểu khác")
         try:
             st = get_style(sc.style)
         except ValueError as e:
@@ -85,7 +87,7 @@ def check_script(script: Script) -> Report:
             continue
         for e in st.validate(sc.visual):
             r.errors.append(f"{tag}: {e}")
-        for cue in split_cues(sc.text):
+        for cue in [] if script.style == "dienanh" else split_cues(sc.text):
             if len(plain(cue)) > 60:
                 r.warnings.append(f"{tag}: cụm phụ đề dài: “{plain(cue)[:40]}…”")
     for sid, s in script.sources.items():
