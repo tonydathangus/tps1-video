@@ -7,7 +7,7 @@ import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import loudness
+from . import brand, loudness
 from .script import RATIOS, STYLES, Script, plain, split_cues
 from .styles import get_style
 
@@ -89,6 +89,8 @@ def check_script(script: Script) -> Report:
         for cue in split_cues(sc.text):
             if len(plain(cue)) > 60:
                 r.warnings.append(f"{tag}: cụm phụ đề dài: “{plain(cue)[:40]}…”")
+    if not brand.has_logo():
+        r.warnings.append("thiếu file assets/logo.png – video sẽ dùng logo chữ thay thế, không phải logo thật")
     for sid, s in script.sources.items():
         if not s.get("name"):
             r.errors.append(f"nguồn '{sid}' thiếu tên")

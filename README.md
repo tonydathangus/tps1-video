@@ -90,7 +90,7 @@ Thêm `note` để ghi chú nhỏ dưới thẻ.
 
 ## Logo
 
-Đặt logo thật vào `assets/logo.png` (và `assets/logo-dark.png` cho nền tối) là máy tự dùng. Chưa có file thì máy vẽ logo chữ "TPS①" thay thế.
+Logo thật nằm ở `assets/logo.png` (nền trong suốt). Muốn bản riêng cho nền tối thì thêm `assets/logo-dark.png`. Thiếu file logo thì máy báo ⚠️ khi soát và vẽ tạm logo chữ thay thế.
 
 ## Skill cho Claude
 

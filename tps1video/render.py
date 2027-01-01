@@ -40,8 +40,8 @@ class Layout:
 
 def make_layout(w: int, h: int) -> Layout:
     if h > w:  # 9:16
-        return Layout(w, h, (60, 70), 96, (40, 210, w - 40, 1330), (70, 1370, w - 70, 1620), 1680)
-    return Layout(w, h, (48, 34), 62, (90, 120, w - 90, 800), (180, 840, w - 180, 1000), 1050)
+        return Layout(w, h, (50, 44), 150, (40, 210, w - 40, 1330), (70, 1370, w - 70, 1620), 1680)
+    return Layout(w, h, (40, 30), 88, (90, 120, w - 90, 800), (180, 840, w - 180, 1000), 1050)
 
 
 class Ctx:
@@ -158,7 +158,7 @@ def draw_outro(img: Image.Image, ctx: Ctx, lt: float) -> None:
     bg = Image.new("RGB", img.size, brand.GREEN)
     img.paste(Image.blend(img, bg, a))
     d = ImageDraw.Draw(img)
-    lg = brand.logo(int(L.h * (0.09 if L.portrait else 0.16)), on_dark=True)
+    lg = brand.logo_card(int(L.h * (0.2 if L.portrait else 0.32)))
     s = 0.85 + 0.15 * ease_out(prog(lt, 0.2, 0.5))
     lg2 = lg.resize((max(1, int(lg.width * s)), max(1, int(lg.height * s))))
     cy = L.h * (0.42 if L.portrait else 0.38)
