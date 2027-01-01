@@ -111,6 +111,8 @@ class NguoiQue(Style):
             xs = [x0 + bw * 0.28, x0 + bw * 0.72]
         else:
             xs = [x0 + bw * (0.3 if has_side else 0.5)]
+            if board and ctx.layout.portrait and v.get("pose") != "chi_trai":
+                xs = [x0 + bw * 0.24]  # lùi ra để tay không đè lên chữ trên bảng
         a.line([(x0 + bw * .04, ground), (x1 - bw * .04, ground)], (214, 204, 184), 5)
 
         # bảng

@@ -37,7 +37,7 @@ Mỗi lần dựng, máy sẽ:
 1. **Soát kịch bản**: luật claim TPS1 (không "100%", "tuyệt đối", "chữa bệnh", "10 năm kinh nghiệm", ISO/HACCP chưa có chứng từ, mượn uy tín mơ hồ…); cảnh có số liệu phải có `source`; tên dáng/đồ vật/mô hình phải có trong danh mục. Có lỗi ❌ thì dừng.
 2. **Đọc lời** từng cảnh (có bộ đệm, đọc lại không tốn thời gian).
 3. **Dựng hình** song song theo số CPU. **Canh treo**: 60 giây không ra khung mới thì dừng hẳn, đóng hết tiến trình, xoá file dở.
-4. **Kiểm tra file**: kích thước, có tiếng, thời lượng; xuất `*_tongquan.jpg` gồm một khung mỗi cảnh để xem nhanh.
+4. **Kiểm tra file**: kích thước, có tiếng, âm lượng (-14 LUFS, máy tự chỉnh), thời lượng; xuất `*_tongquan.jpg` gồm một khung mỗi cảnh để xem nhanh.
 
 Tốc độ đo trên 4 CPU: Bản tin ~45 khung/giây, Neon/Người que/Vẽ tay ~10–13 khung/giây (video 30 giây mất khoảng 25–90 giây).
 
@@ -90,7 +90,7 @@ Thêm `note` để ghi chú nhỏ dưới thẻ.
 
 ## Logo
 
-Đặt logo thật vào `assets/logo.png` (và `assets/logo-dark.png` cho nền tối) là máy tự dùng. Chưa có file thì máy vẽ logo chữ "TPS①" thay thế.
+Logo thật nằm ở `assets/logo.png` (nền trong suốt). Muốn bản riêng cho nền tối thì thêm `assets/logo-dark.png`. Thiếu file logo thì máy báo ⚠️ khi soát và vẽ tạm logo chữ thay thế.
 
 ## Skill cho Claude
 

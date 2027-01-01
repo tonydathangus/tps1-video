@@ -29,7 +29,7 @@ description: Làm video giải thích ngắn (kiểu "HOÁ RA…") cho Thực Ph
 
 7. **Dựng:** `python -m tps1video <file>.json [--ratio ca-hai]`. Máy tự dừng nếu 60 giây không ra khung mới. Nếu bị dừng, **không chạy lại y nguyên**: tìm cảnh gây kẹt (xem số khung trong thông báo ÷ 30 = giây), đơn giản hoá cảnh đó rồi dựng lại.
 
-8. **Kiểm tra và giao:** đọc kết quả kiểm tra file (kích thước, có tiếng, thời lượng), xem `out/<tên>_<tỉ lệ>_tongquan.jpg`. Gửi người dùng file MP4 cùng ảnh tổng quan, liệt kê nguồn đã dùng và chỗ nào cần họ xác nhận.
+8. **Kiểm tra và giao:** đọc kết quả kiểm tra file (kích thước, có tiếng, âm lượng -14 LUFS, thời lượng), xem `out/<tên>_<tỉ lệ>_tongquan.jpg`. Gửi người dùng file MP4 cùng ảnh tổng quan, liệt kê nguồn đã dùng và chỗ nào cần họ xác nhận.
 
 9. **Lưu lại:** commit kịch bản (không commit thư mục `out/`) và đẩy lên kho, để máy tạm có bị thu hồi thì không mất.
 

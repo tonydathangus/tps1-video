@@ -107,6 +107,24 @@ def logo(height: int, on_dark: bool = False) -> Image.Image:
     return _wordmark(height, on_dark)
 
 
+@lru_cache(maxsize=4)
+def logo_card(height: int) -> Image.Image:
+    """Logo trên thẻ trắng bo góc, dùng khi nền trùng màu với logo (màn kết nền xanh)."""
+    lg = logo(height)
+    pad = int(height * 0.14)
+    size = (lg.width + pad * 2, lg.height + pad * 2)
+    mask = Image.new("L", (size[0] * 4, size[1] * 4), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, size[0] * 4 - 1, size[1] * 4 - 1), pad * 4, fill=255)
+    card = Image.new("RGBA", size, WHITE + (0,))
+    card.putalpha(mask.resize(size, Image.LANCZOS))
+    card.alpha_composite(lg, (pad, pad))
+    return card
+
+
+def has_logo() -> bool:
+    return (ASSET_DIR / "logo.png").exists()
+
+
 def _wordmark(height: int, on_dark: bool) -> Image.Image:
     """Logo chữ thay thế: 'TPS' + huy hiệu số 1 màu cam, dòng phụ 'THỰC PHẨM SỐ MỘT'."""
     s = 4  # vẽ to rồi thu nhỏ cho mịn

@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shutil
 import wave
 from pathlib import Path
 
@@ -19,27 +20,39 @@ _engine = None
 def _get_engine():
     global _engine
     if _engine is None:
-        _materialize_hf_cache()
         from vieneu import Vieneu  # nhập muộn: chỉ cần khi thật sự đọc
 
-        _engine = Vieneu()
+        _materialize_hf_cache()
+        try:
+            _engine = Vieneu()
+        except Exception:
+            # Máy mới (hoặc mô hình vừa có bản mới): file chỉ được tải về trong Vieneu(),
+            # nên symlink xuất hiện sau bước xử lý ở trên. Xử lý lại rồi thử đúng một lần nữa.
+            if not _materialize_hf_cache():
+                raise
+            _engine = Vieneu()
     return _engine
 
 
-def _materialize_hf_cache() -> None:
+def _materialize_hf_cache() -> int:
     """onnxruntime bản mới từ chối file .data nằm sau symlink của bộ đệm HuggingFace.
-    Thay symlink trong snapshots bằng file thật (chỉ làm một lần)."""
-    hub = Path(os.environ.get("HF_HOME", Path.home() / ".cache" / "huggingface")) / "hub"
+    Thay symlink trong snapshots bằng file thật; trả về số file đã thay."""
+    from huggingface_hub.constants import HF_HUB_CACHE
+
+    done = 0
     for repo in ("models--pnnbao-ump--VieNeu-TTS-v3-Turbo",
                  "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano-ONNX"):
-        snap = hub / repo / "snapshots"
-        if not snap.exists():
-            continue
-        for p in snap.rglob("*"):
-            if p.is_symlink():
-                real = p.resolve()
-                p.unlink()
-                p.write_bytes(real.read_bytes())
+        for p in list((Path(HF_HUB_CACHE) / repo / "snapshots").rglob("*")):
+            if not p.is_symlink() or not p.exists():
+                continue
+            tmp = p.with_name(f"{p.name}.{os.getpid()}.tmp")
+            try:
+                os.link(p.resolve(), tmp)  # liên kết cứng: không tốn thêm đĩa
+            except OSError:
+                shutil.copyfile(p, tmp)
+            os.replace(tmp, p)  # đổi một lần, bị ngắt giữa chừng cũng không hỏng file
+            done += 1
+    return done
 
 
 def list_voices() -> list[str]:
