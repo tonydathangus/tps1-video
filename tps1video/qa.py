@@ -7,6 +7,7 @@ import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from . import loudness
 from .script import RATIOS, STYLES, Script, plain, split_cues
 from .styles import get_style
 
@@ -126,12 +127,17 @@ def check_video(path: Path, script: Script) -> Report:
     if abs(dur - script.total) > 0.5:
         r.warnings.append(f"thời lượng {dur:.1f}s lệch so với dự kiến {script.total:.1f}s")
     # kiểm tra âm lượng
-    vol = subprocess.run(["ffmpeg", "-i", str(path), "-af", "volumedetect", "-vn", "-f", "null", "-"],
-                         capture_output=True, text=True).stderr
-    m = re.search(r"mean_volume: (-?[\d.]+) dB", vol)
-    if m and float(m.group(1)) < -40:
-        r.errors.append(f"tiếng quá nhỏ hoặc câm (mean {m.group(1)} dB)")
-    r.notes.append(f"{path.name}: {v['width']}x{v['height']}, {dur:.1f}s, {path.stat().st_size / 1e6:.1f} MB"
+    sound = ""
+    if a:
+        lufs, peak = loudness.measure(path)
+        sound = f", {lufs:.1f} LUFS"
+        if lufs < -40:
+            r.errors.append(f"tiếng quá nhỏ hoặc câm ({lufs:.1f} LUFS)")
+        elif abs(lufs - loudness.TARGET_LUFS) > loudness.TOLERANCE:
+            r.warnings.append(f"âm lượng {lufs:.1f} LUFS, lệch chuẩn {loudness.TARGET_LUFS:.0f} LUFS")
+        if peak > loudness.MAX_PEAK:
+            r.warnings.append(f"đỉnh tiếng {peak:.1f} dBTP, dễ bị rè (nên ≤ {loudness.MAX_PEAK:.0f})")
+    r.notes.append(f"{path.name}: {v['width']}x{v['height']}, {dur:.1f}s, {path.stat().st_size / 1e6:.1f} MB{sound}"
                    if v else path.name)
     return r
 

@@ -10,7 +10,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from . import brand
+from . import brand, loudness
 from .anim import clamp, ease_out, prog
 from .script import Script, plain
 from .styles import get_style
@@ -266,6 +266,9 @@ def render(script: Script, out: Path, log=print, preview_frames: Path | None = N
     tmpdir = Path(tempfile.mkdtemp(prefix="tps1v_"))
     wav = tmpdir / "voice.wav"
     write_wav(wav, script.audio, script.sr)
+    loud = tmpdir / "voice_chuan.wav"
+    if loudness.normalize(wav, loud):
+        wav = loud
 
     cmd = ["ffmpeg", "-y", "-loglevel", "error",
            "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(FPS), "-i", "-",

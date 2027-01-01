@@ -201,8 +201,8 @@ on. An existing file is replaced only with `--overwrite`. No speech model yet: `
 Phần này do TPS1 thêm, không có trong bản gốc (github.com/kajisho5/ffmpeg-skill, 5.7.0, MIT).
 
 - Dựng video mới từ kịch bản: dùng skill `tps1-video`. Cắt, ghép, đổi khung, chỉnh tiếng video đã có: dùng skill này.
-- Video do `tps1video` xuất ra nhỏ tiếng (đo một video mẫu: -19,4 LUFS, chuẩn TikTok là -14). Trước khi đăng:
-  `ffmpeg-skill edit out/TEN_9x16.mp4 -o out/TEN_tiktok.mp4 --for tiktok`.
+- `tps1video` đã tự xuất tiếng ở -14 LUFS, đăng thẳng được. Video quay tay hoặc dựng từ trước thì chỉnh bằng
+  `ffmpeg-skill edit IN.mp4 -o OUT.mp4 --for tiktok`.
 - Video `tps1video` đã có phụ đề, tiêu đề và logo góc trên trái. Đừng thêm `--captions`; `--title` sẽ đè lên logo.
   Đổi sang khung vuông thì dùng `--frame 1:1 --fit blur` để không mất chữ.
 - `--captions auto` nghe tiếng Việt còn sai chính tả ("rã đông" thành "giã đông", "ngăn mát" thành "ăn mác").
